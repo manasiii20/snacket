@@ -82,7 +82,7 @@ I.map = P('<rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 9h16M8
 I.chev = P('<path d="M6 9l6 6 6-6"/>');
 
 // ───────────────────────── Components ─────────────────────────
-const statusBar = (light) => `<div class="statusbar ${light ? "light" : ""}"><span>7:42</span>${statusIcons}</div>`;
+const statusBar = (light) => `<div class="statusbar ${light ? "light" : ""}"><span class="sb-time">7:42</span><span></span>${statusIcons}</div>`;
 const toastHTML = (st) => (st.toast ? `<div class="toast"><b>${st.toast.title}</b><span>${st.toast.text}</span></div>` : "");
 const helpBtn = (cls = "") => `<button class="icon-btn ${cls}" aria-label="Help">${I.help}</button>`;
 
@@ -117,7 +117,7 @@ function orderRow(o, st, isNext) {
   const slot = st.scanned[o.id];
   const just = st.just === o.id ? "just" : "";
   if (slot) return `<div class="order done ${just}"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id} · in slot ${slot}</div></div><div class="badge slot">${slot}</div></div>`;
-  if (!isReady(o, st)) return `<div class="order arriving"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">On the way to counter</div></div><div class="badge">${o.etaShort}</div></div>`;
+  if (!isReady(o, st)) return `<div class="order arriving"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id} · coming from the outlet</div></div><div class="badge eta">${I.clock}${o.eta}</div></div>`;
   return `<div class="order ${isNext ? "next" : ""} ${just}" data-go="scanner"><div class="o-main">${isNext ? `<div class="o-tag">Scan next</div>` : ""}<div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id}</div></div><div class="badge">${I.scan}</div></div>`;
 }
 
@@ -132,6 +132,11 @@ function rList(st) {
     return rank(a) - rank(b);
   });
 
+  const groups = [
+    ["Ready at counter", sorted.filter((o) => !st.scanned[o.id] && isReady(o, st))],
+    ["On the way", sorted.filter((o) => !st.scanned[o.id] && !isReady(o, st))],
+    ["In your bag", sorted.filter((o) => st.scanned[o.id]).sort((a, b) => a.slot - b.slot)],
+  ];
   let title, sub, cta;
   if (done) { title = "All 4 scanned"; sub = "Seats are unlocked"; cta = `<button class="btn primary" data-act="start">Start delivery ${I.arrow}</button>`; }
   else if (wait) { title = `${n} of 4 scanned`; sub = `Waiting for ${wait.outlet}`; cta = `<button class="btn waiting"><span class="spinner"></span>Waiting for ${wait.outlet}</button>`; }
@@ -141,7 +146,8 @@ function rList(st) {
     ${statusBar()}
     ${toastHTML(st)}
     <div class="head"><div><div class="title">${title}</div><div class="subtitle">${sub}</div></div>${helpBtn()}</div>
-    <div class="content"><div class="list">${sorted.map((o) => orderRow(o, st, nb && o.id === nb.id && n > 0)).join("")}</div></div>
+    <div class="progress">${[0, 1, 2, 3].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>
+    <div class="content">${groups.map(([label, list]) => list.length ? `<div class="sec-h"><span>${label}</span><span>${list.length}</span></div><div class="list">${list.map((o) => orderRow(o, st, nb && o.id === nb.id && n > 0)).join("")}</div>` : "").join("")}</div>
     <div class="bottom">${done ? "" : `<div class="footnote">${I.lock}Seats show once all 4 are scanned</div>`}${cta}</div>
   </div>`;
 }
@@ -296,7 +302,7 @@ function rDeliver(st) {
   const toggle = `<div class="toggle"><button class="${st.view === "list" ? "on" : ""}" data-act="view-list">${I.list}List</button><button class="${st.view === "map" ? "on" : ""}" data-act="view-map">${I.map}Map</button></div>`;
   const body = st.view === "map"
     ? `<div class="map-card">${seatMap(o, st)}</div>${mainCard(o, st, true)}`
-    : `${mainCard(o, st, false)}${stack(st)}`;
+    : `${stack(st)}${mainCard(o, st, false)}`;
 
   let sheet = "";
   if (st.sheet === "notfound") {
@@ -322,7 +328,7 @@ function rDeliver(st) {
 // ───────────────────────── A4 · Run complete ─────────────────────────
 function rComplete(st) {
   const d = st.done.length, r = st.returned.length;
-  return `<div class="screen">
+  return `<div class="screen complete">
     ${statusBar()}
     <div class="top">${helpBtn()}</div>
     <div class="ph">
@@ -331,7 +337,7 @@ function rComplete(st) {
       <p>${r ? `${r} bag returned to the counter.<br>Your supervisor has been told.` : "Your bag is empty.<br>Nice run."}</p>
       <div class="stats"><div><b>11</b><span>min</span></div><div><b>${d}</b><span>delivered</span></div><div><b>2</b><span>screens</span></div></div>
     </div>
-    <div class="bottom"><button class="btn primary" data-act="restart">Back to available</button></div>
+    <div class="bottom"><button class="btn primary" data-act="next-run">Next orders ${I.arrow}</button></div>
   </div>`;
 }
 
@@ -489,6 +495,7 @@ function act(name) {
     case "scan-now": if (!S.sheet && !S.found) detect(); return;
     case "manual": return;
     case "restart": return reset({});
+    case "next-run": return reset({ screen: "list" });
     case "wrong": reset({ screen: "list", scanned: { ...S.scanned }, arrived: S.arrived }); S.forceError = true; return go("scanner");
     case "arrive": return arrive();
     case "variant": return;

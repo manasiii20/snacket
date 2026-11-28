@@ -3,7 +3,7 @@
 
 **Project:** Cinema seat food delivery: the staff-side experience
 **Prototype:** `prototype/index.html` (clickable, in a phone frame) · Live link: https://claude.ai/artifact/W8agQe3sJ8HvbwpWKj6HQf
-**Current version:** v0.5
+**Current version:** v0.6
 
 ---
 
@@ -135,7 +135,7 @@ A cinema chain lets moviegoers order food from their phones and have it delivere
   - the subtitle no longer counts ready vs on-the-way orders
   - toasts dismiss on their own timer, so they never get stuck
 
-### v0.5: Layout refinements + dark theme (current)
+### v0.5: Layout refinements + dark theme
 1. **Main card moved to the top, collapsed stack to the bottom.** The stack reads better at the bottom. On Delivered the card swooshes down and the next one rises up from the stack.
 2. **Removed the post-buzz hint** ("Buzzed 1 of 2 · hand it over…"). The buttons (*Buzz again · 1 left* / *Delivered*) already say it. *"Buzz when you reach Row E"* stays before the first buzz.
 3. **More breathing room above "Your orders"**: the header now has generous top space instead of sitting tight under the status bar.
@@ -152,17 +152,29 @@ Recommendation: keep it to the **outlet name + order number** (they match the re
 
 Not recommended: customer name or phone (the buzz replaces them), item lists or prices (slow to read, not the staff member's job).
 
+### v0.6: Hierarchy over position (current)
+1. **Stack back on top, big card at the bottom, with the stack made visually quiet.**
+   - *The dilemma:* Buzz should be easy to reach, but whatever sits on top might steal attention first.
+   - *Resolution:* attention follows **size and colour**, not position. The "Up next" stack is now compact and muted (smaller cards, grey text, neutral slot badge). The big blue card still wins the first glance, and **Buzz / Delivered sit in the thumb zone** at the bottom of the screen.
+2. **Run complete:** the content is centred between the top bar and the button. **"Back to available" became "Next orders"**, which takes the staff member back to *Your orders* for the next run.
+3. **Status bar made iOS-accurate:** time and icons centred either side of the Dynamic Island, SF-style weight and size.
+4. **Late order gets its own colour.** An amber "On the way" state with a clock and **"3 min"** pill, and a soft amber outline, so "not ready yet" reads at a glance without using red (error) or blue (action).
+5. **Your orders layout reworked**, as it felt bland:
+   - a 4-segment **progress bar** under the title (fills blue as bags are scanned)
+   - cards grouped into **Ready at counter · On the way · In your bag**, each with a count
+   - slightly larger title and outlet names, roomier cards, consistent 10px gaps
+
 ---
 
-## 6. Current screen list (v0.5)
+## 6. Current screen list (v0.6)
 
 | ID | Screen | Key states |
 |---|---|---|
 | A0 | Notification | "4 orders assigned to you" |
-| A1 | Your orders | Start · in progress (next highlighted) · waiting on late order · all scanned → Start delivery |
+| A1 | Your orders | Grouped: Ready / On the way / In your bag · progress bar · in progress (next highlighted) · waiting on late order · all scanned → Start delivery |
 | A2 | Scanner | Looking for QR · Matched → slot (2a, button "Done" → back to list) · Not your order (2b) · Variant A "Find this bag" (A/B) |
-| A3 | Delivery | List (big card on top, collapsed stack below) · Map (seat map + compact card) · Buzzing · Buzzed 1/2, 2/2 · Customer not found · Delivered swoosh |
-| A4 | Run complete | All delivered / with returns |
+| A3 | Delivery | List (quiet collapsed stack on top, big card with Buzz at the bottom) · Map (seat map + compact card) · Buzzing · Buzzed 1/2, 2/2 · Customer not found · Delivered swoosh |
+| A4 | Run complete | All delivered / with returns · "Next orders" → Your orders |
 
 ---
 
