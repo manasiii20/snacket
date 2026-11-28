@@ -15,7 +15,7 @@
       <div class="brand-mark"></div>
       <div>
         <div class="brand-name">Snacket Ops</div>
-        <div class="brand-sub">Staff app · Prototype v0.2</div>
+        <div class="brand-sub">Staff app · Prototype v0.4</div>
       </div>
     </div>
 
@@ -27,6 +27,12 @@
     <div class="panel-label">Jump to screen</div>
     <nav class="jump" id="jump"></nav>
 
+    <div class="panel-label">Scan flow (A/B test)</div>
+    <div class="seg" id="variant">
+      <button data-variant="A">A · Next in scanner</button>
+      <button data-variant="B">B · Back to list</button>
+    </div>
+
     <div class="panel-label">Demo controls</div>
     <div class="demo">
       <button data-act="restart">↺ Restart flow</button>
@@ -36,8 +42,6 @@
   </aside>
 
   <main class="stage" id="stage"></main>
-
-  <aside class="panel panel-right" id="notes"></aside>
 
   <script src="app.js"></script>
 </body>
