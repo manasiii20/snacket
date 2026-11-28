@@ -3,7 +3,7 @@
 
 **Project:** Cinema seat food delivery: the staff-side experience
 **Prototype:** `prototype/index.html` (clickable, in a phone frame) · Live link: https://claude.ai/artifact/W8agQe3sJ8HvbwpWKj6HQf
-**Current version:** v0.4
+**Current version:** v0.5
 
 ---
 
@@ -114,7 +114,7 @@ A cinema chain lets moviegoers order food from their phones and have it delivere
   - the late-order toast never went away
   - moviegoer screens aren't needed
 
-### v0.4: Compact flow (current)
+### v0.4: Compact flow
 1. **Next bag guidance, set up as an A/B test** (toggle in the prototype's side panel):
    - **Variant A, next in scanner:** after each match the scanner stays open and shows **"Find this bag: Starbucks #4807"**. No going back and forth.
    - **Variant B, back to list:** after each match the staff member returns to the list, where the next bag is highlighted as **"Scan next"**.
@@ -135,16 +135,33 @@ A cinema chain lets moviegoers order food from their phones and have it delivere
   - the subtitle no longer counts ready vs on-the-way orders
   - toasts dismiss on their own timer, so they never get stuck
 
+### v0.5: Layout refinements + dark theme (current)
+1. **Main card moved to the top, collapsed stack to the bottom.** The stack reads better at the bottom. On Delivered the card swooshes down and the next one rises up from the stack.
+2. **Removed the post-buzz hint** ("Buzzed 1 of 2 · hand it over…"). The buttons (*Buzz again · 1 left* / *Delivered*) already say it. *"Buzz when you reach Row E"* stays before the first buzz.
+3. **More breathing room above "Your orders"**: the header now has generous top space instead of sitting tight under the status bar.
+4. **Torch removed from the scanner.** The system torch is available whenever it's needed.
+5. **Back to list chosen as the default** after each scan (Variant B). The sheet's button now just says **Done**. Variant A stays in the prototype for the A/B suggestion. The last scan's *Done* goes straight into delivery.
+6. **Seat-map glitch fixed:** removed the small numbered markers for other deliveries in the same screen. They read as a bug. Only the target seat is highlighted now.
+7. **Dark theme** added (Theme switch in the side panel): dark grey (#1B1B1D) canvas, #262629 cards, the same blue accent slightly brightened, soft off-white text. Not pitch black, to avoid harsh contrast.
+   - *Implementation note:* every colour is now a theme token (surface, glass, seat, stack layers…), so the two themes stay in sync.
+
+**Question raised: does the order card need more information?**
+Recommendation: keep it to the **outlet name + order number** (they match the receipt). Two optional additions, only if the operation needs them:
+- **Bag count when an order is split** (e.g. "2 bags": food + drinks carrier), so the staff member doesn't leave half an order at the counter.
+- **A handling tag** for drinks or hot items ("Drinks · keep upright"), shown only when relevant.
+
+Not recommended: customer name or phone (the buzz replaces them), item lists or prices (slow to read, not the staff member's job).
+
 ---
 
-## 6. Current screen list (v0.4)
+## 6. Current screen list (v0.5)
 
 | ID | Screen | Key states |
 |---|---|---|
 | A0 | Notification | "4 orders assigned to you" |
 | A1 | Your orders | Start · in progress (next highlighted) · waiting on late order · all scanned → Start delivery |
-| A2 | Scanner | Looking for QR · Variant A "Find this bag" · Matched → slot (2a) · Not your order (2b) |
-| A3 | Delivery | List (stack + big card) · Map (seat map + compact card) · Buzzing · Buzzed 1/2, 2/2 · Customer not found · Delivered swoosh |
+| A2 | Scanner | Looking for QR · Matched → slot (2a, button "Done" → back to list) · Not your order (2b) · Variant A "Find this bag" (A/B) |
+| A3 | Delivery | List (big card on top, collapsed stack below) · Map (seat map + compact card) · Buzzing · Buzzed 1/2, 2/2 · Customer not found · Delivered swoosh |
 | A4 | Run complete | All delivered / with returns |
 
 ---

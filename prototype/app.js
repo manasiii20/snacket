@@ -59,7 +59,8 @@ const fresh = () => ({
 });
 let S = fresh();
 let MODE = "proto";
-let VARIANT = "A"; // A: next bag suggested inside the scanner · B: back to the list after every scan
+let VARIANT = "B";
+let THEME = "light"; // A: next bag suggested inside the scanner · B: back to the list after every scan
 let timers = [];
 let arrivalTimer = null;
 let toastTimer = null;
@@ -164,7 +165,7 @@ function rScanner(st) {
   if (st.sheet === "match") {
     const o = byId(st.current);
     const nxt = nextBag(st);
-    const label = allIn(st) ? `Done · Start delivery` : VARIANT === "A" && nxt ? `Done · Find ${nxt.outlet}` : `Done · Back to list`;
+    const label = "Done";
     sheet = `<div class="scrim"></div>
     <div class="sheet ${st._anim ? "anim" : ""}">
       <div class="grabber"></div>
@@ -206,7 +207,7 @@ function rScanner(st) {
     ${chip}
     <div class="cam-bottom">
       ${panel}
-      <div class="row2 cb-actions"><button class="manual" data-act="manual">${I.keyboard}Enter code</button><button class="manual sq" aria-label="Torch">${I.torch}</button></div>
+      <button class="manual" data-act="manual">${I.keyboard}Enter code instead</button>
     </div>
     ${sheet}
   </div>`;
@@ -219,16 +220,13 @@ function seatMap(target, st) {
   const sx = (n) => L + (n - 1) * PITCH + (n > 3 ? AIS : 0) + (n > 9 ? AIS : 0);
   const ry = (r) => Y0 + "ABCDEFGHIJ".indexOf(r) * RP;
   const aisles = [102.5, 256.5, 345];
-  const others = (st.queue || []).map(byId).filter((o) => o && o !== target && o.seat.screen === target.seat.screen);
   let g = `<rect x="20" y="${ry(target.seat.row) - 3}" width="${W - 26}" height="24" rx="8" fill="var(--blue-50)"/>`;
   for (const r of "ABCDEFGHIJ") {
     const isRow = target.seat.row === r;
     g += `<text x="10" y="${ry(r) + 13}" class="m-rowl ${isRow ? "on" : ""}">${r}</text>`;
     for (let n = 1; n <= 12; n++) {
       const t = isRow && target.seat.no === n;
-      const o = others.find((x) => x.seat.row === r && x.seat.no === n);
-      g += `<rect x="${sx(n)}" y="${ry(r)}" width="${SZ}" height="${SZ}" rx="5" fill="${t ? "var(--blue-600)" : o ? "var(--blue-100)" : "#e9e9e6"}"/>`;
-      if (o) g += `<text x="${sx(n) + 9}" y="${ry(r) + 13}" class="m-other">${o.slot}</text>`;
+      g += `<rect x="${sx(n)}" y="${ry(r)}" width="${SZ}" height="${SZ}" rx="5" fill="${t ? "var(--blue-600)" : "var(--seat)"}"/>`;
     }
   }
   const cx = sx(target.seat.no) + 9, cy = ry(target.seat.row) + 9;
@@ -270,7 +268,7 @@ function cardActions(o, st) {
   const second = st.buzzes === 1
     ? `<button class="cbtn ghost" data-act="buzz">Buzz again · 1 left</button>`
     : `<button class="cbtn ghost" data-act="notfound">Can’t find them</button>`;
-  return `<div class="c-hint">Buzzed ${st.buzzes} of 2 · hand it over when you spot them</div><div class="row2">${second}<button class="cbtn" data-act="delivered">${I.check}Delivered</button></div>`;
+  return `<div class="row2">${second}<button class="cbtn" data-act="delivered">${I.check}Delivered</button></div>`;
 }
 
 function mainCard(o, st, compact) {
@@ -298,7 +296,7 @@ function rDeliver(st) {
   const toggle = `<div class="toggle"><button class="${st.view === "list" ? "on" : ""}" data-act="view-list">${I.list}List</button><button class="${st.view === "map" ? "on" : ""}" data-act="view-map">${I.map}Map</button></div>`;
   const body = st.view === "map"
     ? `<div class="map-card">${seatMap(o, st)}</div>${mainCard(o, st, true)}`
-    : `${stack(st)}${mainCard(o, st, false)}`;
+    : `${mainCard(o, st, false)}${stack(st)}`;
 
   let sheet = "";
   if (st.sheet === "notfound") {
@@ -338,7 +336,7 @@ function rComplete(st) {
 }
 
 const SCREENS = { lock: rLock, list: rList, scanner: rScanner, deliver: rDeliver, complete: rComplete };
-const device = (st) => `<div class="device"><div class="viewport">${SCREENS[st.screen](st)}</div><div class="island"></div><div class="home-ind"></div></div>`;
+const device = (st) => `<div class="device ${THEME}"><div class="viewport">${SCREENS[st.screen](st)}</div><div class="island"></div><div class="home-ind"></div></div>`;
 
 // ───────────────────────── Render ─────────────────────────
 const stage = document.getElementById("stage");
@@ -360,10 +358,10 @@ const D = { screen: "deliver", arrived: true, scanned: ALL4 };
 const BOARD = [
   ["A0", "Notification", { screen: "lock" }],
   ["A1", "Your orders", { screen: "list" }],
-  ["A2", "Scanner (variant A)", { screen: "scanner" }],
+  ["A2", "Scanner", { screen: "scanner" }],
   ["A2a", "Matched → slot 3", { screen: "scanner", sheet: "match", current: "4821", found: true, scanned: { 4821: 3 } }],
-  ["A2", "Scanner · next suggested", { screen: "scanner", scanned: { 4821: 3 } }],
-  ["A1", "Variant B · back to list", { screen: "list", scanned: { 4821: 3 } }],
+  
+  ["A1", "After a scan · back to list", { screen: "list", scanned: { 4821: 3 } }],
   ["A2b", "Not your order", { screen: "scanner", sheet: "error", found: true, forceError: true, scanned: { 4821: 3 } }],
   ["A1", "Waiting on late order", { screen: "list", scanned: ALL3 }],
   ["A1", "All scanned", { screen: "list", arrived: true, scanned: ALL4 }],
@@ -516,6 +514,8 @@ document.addEventListener("click", (e) => {
   if (j) return JUMPS[+j.dataset.jump][2]();
   const m = e.target.closest("[data-mode]");
   if (m) { MODE = m.dataset.mode; syncMode(); last.screen = null; return render(); }
+  const t = e.target.closest("[data-theme]");
+  if (t) { THEME = t.dataset.theme; syncMode(); return render(); }
   const v = e.target.closest("[data-variant]");
   if (v) { VARIANT = v.dataset.variant; syncMode(); last.screen = null; return render(); }
   if (MODE === "all") return;
@@ -527,6 +527,7 @@ document.addEventListener("click", (e) => {
 
 function syncMode() {
   document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === MODE));
+  document.querySelectorAll("[data-theme]").forEach((b) => b.classList.toggle("on", b.dataset.theme === THEME));
   document.querySelectorAll("[data-variant]").forEach((b) => b.classList.toggle("on", b.dataset.variant === VARIANT));
 }
 
