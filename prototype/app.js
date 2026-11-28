@@ -53,7 +53,8 @@ function qr(seed) {
 I.user = P('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>');
 
 // ───────────────────────── State ─────────────────────────
-const fresh = () => ({ screen: "lock", scanned: {}, arrived: false, sheet: null, current: null, found: false, forceError: false, toast: null, just: null });
+const fresh = () => ({ screen: "lock", scanned: {}, arrived: false, sheet: null, current: null, found: false, forceError: false, toast: null, just: null,
+  started: false, queue: null, buzzes: 0, buzzing: false, done: [], returned: [], retry: {}, view: "list", flash: false });
 let S = fresh();
 let MODE = "proto";
 let timers = [];
@@ -126,7 +127,7 @@ function rList(st) {
   else { title = `${n} of 4 scanned`; sub = `${readyLeft} ready at counter${pend ? ` · ${pend} on the way` : ""}`; }
 
   let cta;
-  if (done) cta = `<button class="btn primary" data-go="route">Show seats ${I.arrow}</button>`;
+  if (done) cta = `<button class="btn primary" data-go="deliver">Show seats ${I.arrow}</button>`;
   else if (wait) cta = `<button class="btn waiting"><span class="spinner"></span>Waiting for ${wait.outlet}</button>`;
   else cta = `<button class="btn primary" data-go="scanner">${I.scan}${n ? "Scan next" : "Start scanning"}</button>`;
 
@@ -209,20 +210,172 @@ function rScanner(st) {
   </div>`;
 }
 
-// Placeholder for the route (Batch 2)
-function rRoute() {
-  return `<div class="screen">
-    ${statusBar()}
-    <div class="ph">
-      <div class="err-icon" style="background:var(--blue-50);color:var(--blue-600)">${I.unlock}</div>
-      <h3>Seats unlocked</h3>
-      <p>The delivery route comes in Batch 2.</p>
-    </div>
-    <div class="bottom"><button class="btn secondary" data-act="restart">Restart prototype</button></div>
+
+// ───────────────────────── Batch 2 · Delivery ─────────────────────────
+I.buzz = P('<rect x="7.5" y="3" width="9" height="18" rx="2.2"/><path d="M3.5 9v6M20.5 9v6"/>');
+I.list = P('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>', 2.2);
+I.map = P('<rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 9h16M8 13h2M14 13h2M8 16h2M14 16h2"/>');
+
+const seatCode = (o) => `${o.seat.row}${o.seat.no}`;
+const ensureQueue = (st) => { if (!st.queue) st.queue = [...ORDERS].sort((a, b) => a.slot - b.slot).map((o) => o.id); };
+const activeOrder = (st) => (st.started && st.queue.length ? byId(st.queue[0]) : null);
+
+// ── Seat map (SVG). Rows A (front) → J, seats 1–12 in blocks 3 | 6 | 3, entry bottom-right.
+function seatMap(screenNo, target, st) {
+  const L = 30, P = 23, S = 18, AIS = 16, Y0 = 62, RP = 24, W = 360, WALK = 318;
+  const sx = (n) => L + (n - 1) * P + (n > 3 ? AIS : 0) + (n > 9 ? AIS : 0);
+  const ry = (r) => Y0 + "ABCDEFGHIJ".indexOf(r) * RP;
+  const aisles = [102.5, 256.5, 345];
+  const others = (st.queue || []).map(byId).filter((o) => o && o !== target && o.seat.screen === screenNo);
+  let g = "";
+  if (target) g += `<rect x="20" y="${ry(target.seat.row) - 3}" width="${W - 26}" height="24" rx="8" fill="var(--blue-50)"/>`;
+  for (const r of "ABCDEFGHIJ") {
+    const isRow = target && target.seat.row === r;
+    g += `<text x="10" y="${ry(r) + 13}" class="m-rowl ${isRow ? "on" : ""}">${r}</text>`;
+    for (let n = 1; n <= 12; n++) {
+      const t = target && isRow && target.seat.no === n;
+      const o = others.find((x) => x.seat.row === r && x.seat.no === n);
+      const fill = t ? "var(--blue-600)" : o ? "var(--blue-100)" : "#e9e9e6";
+      g += `<rect x="${sx(n)}" y="${ry(r)}" width="${S}" height="${S}" rx="5" fill="${fill}"/>`;
+      if (o) g += `<text x="${sx(n) + 9}" y="${ry(r) + 13}" class="m-other">${o.slot}</text>`;
+    }
+  }
+  if (target) {
+    const cx = sx(target.seat.no) + 9, cy = ry(target.seat.row) + 9;
+    const ax = aisles.reduce((a, b) => (Math.abs(b - cx) < Math.abs(a - cx) ? b : a));
+    const ex = cx < ax ? cx + 14 : cx - 14;
+    g = `<path d="M345 342 L345 ${WALK} L${ax} ${WALK} L${ax} ${cy} L${ex} ${cy}" class="m-path"/>` + g;
+    g += `<circle cx="${cx}" cy="${cy}" r="13" class="m-pulse"/><circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} 356" class="seatmap">
+    <path d="M40 26 Q180 4 320 26" class="m-screen"/><text x="180" y="44" class="m-lbl">SCREEN</text>
+    ${g}
+    <rect x="322" y="338" width="34" height="14" rx="7" fill="var(--text)"/><text x="339" y="348.5" class="m-entry">Entry</text>
+  </svg>`;
+}
+
+function upcomingRow(o, st) {
+  const retry = st.retry[o.id] ? " · retry" : "";
+  return `<div class="order"><div class="o-main"><div class="o-name">Screen ${o.seat.screen} · ${seatCode(o)}</div><div class="o-sub">${o.outlet} · #${o.id}${retry}</div></div><div class="badge slot">${o.slot}</div></div>`;
+}
+function doneRow(o, returned) {
+  return `<div class="order past"><div class="o-main"><div class="o-name">Screen ${o.seat.screen} · ${seatCode(o)}</div><div class="o-sub">${returned ? "Returned to counter" : "Delivered"}</div></div><div class="badge">${returned ? I.back : I.check}</div></div>`;
+}
+
+function activeCard(o, st) {
+  return `<div class="active ${st.flash ? "ok" : ""} ${st._advance ? "in" : ""}">
+    <div class="a-top"><span>Screen ${o.seat.screen}</span><span class="a-slot">Slot ${o.slot}</span></div>
+    <div class="a-seat">${seatCode(o)}</div>
+    <div class="a-row">Row ${o.seat.row} · Seat ${o.seat.no}</div>
+    <div class="a-meta">${o.outlet} · #${o.id}${st.retry[o.id] ? " · second try" : ""}</div>
+    ${st.flash ? `<div class="a-done"><span>${I.check}</span>Delivered</div>` : ""}
   </div>`;
 }
 
-const SCREENS = { lock: rLock, list: rList, scanner: rScanner, route: rRoute };
+function dock(st) {
+  const o = activeOrder(st);
+  if (!st.started) return `<div class="footnote">${I.buzz}Customers get an “on its way” message</div><button class="btn primary" data-act="start">Start delivery ${I.arrow}</button>`;
+  if (st.flash) return `<button class="btn primary">${I.check}Delivered</button>`;
+  if (st.buzzing) return `<div class="footnote">Watch for a phone lighting up in Row ${o.seat.row}</div><button class="btn buzzing"><span class="ripple"></span>${I.buzz}Buzzing…</button>`;
+  if (!st.buzzes) return `<div class="footnote">Buzz when you reach Row ${o.seat.row}</div><button class="btn primary" data-act="buzz">${I.buzz}Buzz customer</button>`;
+  const second = st.buzzes === 1
+    ? `<button class="btn secondary half" data-act="buzz">Buzz again · 1 left</button>`
+    : `<button class="btn secondary half danger" data-act="notfound">Can’t find customer</button>`;
+  return `<div class="footnote">Buzzed ${st.buzzes} of 2</div><div class="row2">${second}<button class="btn primary half" data-act="delivered">${I.check}Delivered</button></div>`;
+}
+
+function rDeliver(st) {
+  ensureQueue(st);
+  const o = activeOrder(st);
+  const focus = o || byId(st.queue[0]);
+  const toggle = `<div class="toggle"><button class="${st.view === "list" ? "on" : ""}" data-act="view-list">${I.list}List</button><button class="${st.view === "map" ? "on" : ""}" data-act="view-map">${I.map}Map</button></div>`;
+  const n = st.done.length + st.returned.length;
+
+  let body;
+  if (st.view === "map") {
+    body = `<div class="title">Screen ${focus.seat.screen}</div>
+      <div class="subtitle">Row ${focus.seat.row} · Seat ${focus.seat.no} · Slot ${focus.slot}</div>
+      <div class="map-card">${seatMap(focus.seat.screen, focus, st)}</div>
+      <div class="legend"><span><i class="lg-t"></i>Deliver now</span><span><i class="lg-n"></i>Next in this screen</span></div>
+      ${st.queue[1] && st.queue[1] !== focus.id ? `<div class="sec">Up next</div><div class="list tight">${upcomingRow(byId(st.queue[1]), st)}</div>` : ""}`;
+  } else if (!st.started) {
+    const screens = [...new Set(st.queue.map((id) => byId(id).seat.screen))];
+    body = `<div class="title">Your route</div><div class="subtitle">${st.queue.length} deliveries · ${screens.length} screens · in slot order</div>
+      ${screens.map((s) => `<div class="sec">Screen ${s}</div><div class="list tight">${st.queue.map(byId).filter((x) => x.seat.screen === s).map((x) => upcomingRow(x, st)).join("")}</div>`).join("")}`;
+  } else {
+    const rest = st.queue.slice(1).map(byId);
+    const past = [...st.done.map((id) => doneRow(byId(id), false)), ...st.returned.map((id) => doneRow(byId(id), true))];
+    body = `<div class="title">Delivery ${n + 1} of 4</div><div class="subtitle">Take the bag from slot ${o.slot}</div>
+      <div class="list">${activeCard(o, st)}</div>
+      ${rest.length ? `<div class="sec">Up next</div><div class="list tight">${rest.map((x) => upcomingRow(x, st)).join("")}</div>` : ""}
+      ${past.length ? `<div class="sec">Done</div><div class="list tight">${past.join("")}</div>` : ""}`;
+  }
+
+  let sheet = "";
+  if (st.sheet === "notfound") {
+    const retry = st.retry[o.id];
+    sheet = `<div class="scrim"></div><div class="sheet ${st._anim ? "anim" : ""}">
+      <div class="grabber"></div>
+      <div class="err-icon">${I.alert}</div>
+      <div class="err-title">Customer not found</div>
+      <div class="err-text">No one responded to 2 buzzes at ${seatCode(o)}, Screen ${o.seat.screen}. ${retry ? "Take the bag back to the counter." : "Keep the bag in slot " + o.slot + " and try again at the end."}</div>
+      <button class="btn primary" data-act="${retry ? "return" : "skip"}">${retry ? "Return to counter" : "Skip, try at the end"}</button>
+      <button class="btn secondary" data-act="supervisor">Call supervisor</button>
+    </div>`;
+  }
+
+  return `<div class="screen">
+    ${statusBar()}
+    ${toastHTML(st)}
+    <div class="top between">${toggle}<button class="icon-btn">${I.more}</button></div>
+    <div class="content">${body}</div>
+    <div class="bottom">${dock(st)}</div>
+    ${sheet}
+  </div>`;
+}
+
+function rComplete(st) {
+  const d = st.done.length, r = st.returned.length;
+  return `<div class="screen">
+    ${statusBar()}
+    <div class="ph">
+      <div class="done-icon">${I.check}</div>
+      <h3>${r ? `${d} of 4 delivered` : "All 4 delivered"}</h3>
+      <p>${r ? `${r} bag returned to the counter.<br>Your supervisor has been told.` : "Your bag is empty.<br>Nice run."}</p>
+      <div class="stats"><div><b>11</b><span>min</span></div><div><b>${d}</b><span>delivered</span></div><div><b>2</b><span>screens</span></div></div>
+    </div>
+    <div class="bottom"><button class="btn primary" data-act="restart">Back to available</button></div>
+  </div>`;
+}
+
+// ── Behaviour
+function act2(name) {
+  const o = activeOrder(S);
+  switch (name) {
+    case "view-list": S.view = "list"; return render();
+    case "view-map": S.view = "map"; return render();
+    case "start":
+      S.started = true; S.toast = { title: "Customers notified", text: "4 “on its way” messages sent." };
+      render(); later(() => { S.toast = null; render(); }, 2800); return;
+    case "buzz":
+      S.buzzing = true; render(); vibrate([200, 100, 200]);
+      later(() => { S.buzzing = false; S.buzzes++; render(); }, 1800); return;
+    case "delivered":
+      S.flash = true; render(); vibrate(60);
+      later(() => { S.flash = false; S.done.push(S.queue.shift()); nextDelivery(); }, 900); return;
+    case "notfound": S.sheet = "notfound"; return render();
+    case "skip": { const id = S.queue.shift(); S.retry[id] = true; S.queue.push(id); S.sheet = null; return nextDelivery(); }
+    case "return": S.sheet = null; S.returned.push(S.queue.shift()); return nextDelivery();
+    case "supervisor": S.sheet = null; S.toast = { title: "Supervisor notified", text: `They'll call you about ${seatCode(o)}.` }; render(); later(() => { S.toast = null; render(); }, 2800); return;
+  }
+}
+function nextDelivery() {
+  S.buzzes = 0;
+  if (!S.queue.length) return go("complete");
+  S._advance = true; render(); S._advance = false;
+}
+
+const SCREENS = { lock: rLock, list: rList, scanner: rScanner, deliver: rDeliver, complete: rComplete };
 const device = (st) => `<div class="device"><div class="viewport">${SCREENS[st.screen](st)}</div><div class="island"></div><div class="home-ind ${st.screen === "scanner" && !st.sheet ? "" : ""}"></div></div>`;
 
 // ───────────────────────── Notes (right panel) ─────────────────────────
@@ -257,7 +410,7 @@ const NOTES = {
 
 function renderNotes() {
   const key = S.sheet ? `${S.screen}-${S.sheet}` : S.screen;
-  const [id, title, sub, list] = NOTES[key] || NOTES[S.screen];
+  const [id, title, sub, list] = NOTES[key] || NOTES[S.screen] || ["", "", "", []];
   document.getElementById("notes").innerHTML = MODE === "all"
     ? `<div class="notes"><div class="notes-id">Board</div><div class="notes-title">All screens</div><div class="notes-sub">Every state, laid out to rebuild in Figma. Switch to Prototype to click through.</div></div>`
     : `<div class="notes"><div class="notes-id">${id}</div><div class="notes-title">${title}</div><div class="notes-sub">${sub}</div><ul>${list.map((l) => `<li>${l}</li>`).join("")}</ul></div>`;
@@ -290,6 +443,16 @@ const BOARD = [
   ["A1", "Late order arrived", { screen: "list", scanned: ALL3, arrived: true, toast: { title: "Theobroma just arrived", text: "It's ready at the counter." } }],
   ["A2a", "Last bag → slot 2", { screen: "scanner", sheet: "match", current: "4840", found: true, arrived: true, scanned: ALL4 }],
   ["A1", "All scanned", { screen: "list", arrived: true, scanned: ALL4 }],
+  ["A3", "Route revealed", { screen: "deliver", arrived: true, scanned: ALL4 }],
+  ["A4", "Delivery 1 · list", { screen: "deliver", started: true }],
+  ["A4", "Delivery 1 · map", { screen: "deliver", started: true, view: "map" }],
+  ["A5", "Buzzing", { screen: "deliver", started: true, buzzing: true }],
+  ["A5", "Buzzed once", { screen: "deliver", started: true, buzzes: 1 }],
+  ["A5", "Buzzed twice", { screen: "deliver", started: true, buzzes: 2 }],
+  ["A5x", "Customer not found", { screen: "deliver", started: true, buzzes: 2, sheet: "notfound" }],
+  ["A6", "Delivered", { screen: "deliver", started: true, buzzes: 1, flash: true }],
+  ["A4", "Delivery 3 · Screen 4", { screen: "deliver", started: true, view: "map", queue: ["4821", "4833"], done: ["4807", "4840"] }],
+  ["A7", "Run complete", { screen: "complete", done: ["4807", "4840", "4821", "4833"] }],
 ];
 
 function renderAll() {
@@ -306,10 +469,12 @@ const JUMPS = [
   ["A2", "Scanner", () => { reset({ screen: "list" }); go("scanner"); }],
   ["A2a", "Matched → slot", () => reset({ screen: "scanner", sheet: "match", current: "4821", found: true, scanned: { 4821: 3 } })],
   ["A2b", "Not your order", () => reset({ screen: "scanner", sheet: "error", found: true, forceError: true })],
+  ["A3", "Route", () => reset({ screen: "deliver", arrived: true, scanned: ALL4 })],
+  ["A4", "Delivering", () => reset({ screen: "deliver", arrived: true, scanned: ALL4, started: true })],
 ];
 function renderJump() {
   const key = S.sheet ? `${S.screen}-${S.sheet}` : S.screen;
-  const map = { lock: "A0", list: "A1", scanner: "A2", "scanner-match": "A2a", "scanner-error": "A2b" };
+  const map = { lock: "A0", list: "A1", scanner: "A2", "scanner-match": "A2a", "scanner-error": "A2b", deliver: S.started ? "A4" : "A3" };
   document.getElementById("jump").innerHTML = JUMPS.map(([id, label], i) =>
     `<button data-jump="${i}" class="${MODE === "proto" && map[key] === id ? "on" : ""}"><span>${id}</span>${label}</button>`).join("");
 }
@@ -384,6 +549,7 @@ function act(name) {
     case "restart": return reset({});
     case "wrong": reset({ screen: "list", scanned: { ...S.scanned }, arrived: S.arrived }); S.forceError = true; return go("scanner");
     case "arrive": return arrive();
+    default: return act2(name);
   }
 }
 
