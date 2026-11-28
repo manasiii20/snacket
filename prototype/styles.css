@@ -510,3 +510,27 @@ svg { display: block; }
 .c-done { height: 60px; flex-direction: row; gap: 12px; border-radius: 30px; background: rgba(255, 255, 255, 0.14); }
 .c-done span { width: 36px; height: 36px; }
 .c-done svg { width: 18px; height: 18px; }
+
+/* ───────────────────────── v0.8 ───────────────────────── */
+/* Your orders: big count + label */
+.head.big { align-items: flex-start; padding-top: 30px; }
+.big-n { font-size: 64px; font-weight: 600; letter-spacing: -0.04em; line-height: 0.95; }
+.big-l { font-size: 17px; color: var(--text-2); margin-top: 6px; }
+.head.big .icon-btn { margin-top: 6px; }
+.screen > .content { padding-top: 14px; }
+
+/* Delivery card: natural box heights, extra space goes between the boxes */
+.dcard:not(.compact) .c-seat, .dcard:not(.compact) .c-slot { flex: none; }
+.dcard:not(.compact) .c-seat div { padding: 24px 0 20px; }
+.dcard:not(.compact) .c-seat b { font-size: 70px; }
+.dcard:not(.compact) .c-slot { padding: 20px 18px 20px 22px; }
+.dcard:not(.compact) .c-top + .c-seat { margin-top: 18px; }
+.dcard:not(.compact) .c-seat + .c-slot,
+.dcard:not(.compact) .c-slot + .c-actions { margin-top: auto; }
+
+/* Map view: card fills the rest of the screen; slot line → button gap stays as it was */
+.dl.map .dcard.compact { flex: 1; }
+.dl.map .dcard.compact .c-seat div { padding: 16px 0 14px; }
+.dl.map .dcard.compact .c-seat b { font-size: 48px; }
+.dl.map .dcard.compact .c-top + .c-seat,
+.dl.map .dcard.compact .c-seat + .c-slot-line { margin-top: auto; }

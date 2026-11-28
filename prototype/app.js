@@ -145,7 +145,7 @@ function rList(st) {
   return `<div class="screen">
     ${statusBar()}
     ${toastHTML(st)}
-    <div class="head"><div class="title">${title}</div>${helpBtn()}</div>
+    <div class="head big"><div><div class="big-n">${String(n === 0 ? ORDERS.length : n).padStart(2, "0")}</div><div class="big-l">${n === 0 ? "orders to pick up" : done ? "of 4 scanned · all in your bag" : "of 4 scanned"}</div></div>${helpBtn()}</div>
     <div class="content">${groups.map(([label, list]) => list.length ? `<div class="sec-h"><span>${label}</span><span>${list.length}</span></div><div class="list">${list.map((o) => orderRow(o, st, nb && o.id === nb.id && n > 0)).join("")}</div>` : "").join("")}</div>
     <div class="bottom">${cta}</div>
   </div>`;

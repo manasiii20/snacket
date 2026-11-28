@@ -3,7 +3,7 @@
 
 **Project:** Cinema seat food delivery: the staff-side experience
 **Prototype:** `prototype/index.html` (clickable, in a phone frame) · Live link: https://claude.ai/artifact/W8agQe3sJ8HvbwpWKj6HQf
-**Current version:** v0.7
+**Current version:** v0.8
 
 ---
 
@@ -164,7 +164,7 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
    - cards grouped into **Ready at counter · On the way · In your bag**, each with a count
    - slightly larger title and outlet names, roomier cards, consistent 10px gaps
 
-### v0.7: Cut what won't be read (current)
+### v0.7: Cut what won't be read
 *Principle applied:* in the moment, staff don't read helper text, so every instruction must live in a **button label or a big number**, not a caption.
 1. **Removed in-card captions** ("Buzz when you reach Row E", "Watch for a phone lighting up…"). The button itself says what to do (*Buzz customer* → *Buzzing…* → *Buzz again · 1 left* / *Delivered*).
 2. **Fixed the dead gap** between the content and the Buzz button. The Screen / Row / Seat tiles and the slot block now **stretch to fill the card**, so the card keeps its large size with no empty band, and the seat numbers got bigger (76pt).
@@ -172,9 +172,14 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 3. **Your orders header de-cluttered:** just the title (*4 orders to pick up* → *1 of 4 scanned* → *All 4 scanned*) and the help button on one line. Removed the subtitle and progress bar; the title and the "In your bag" section already show progress.
 4. **Removed the "Seats show once all 4 are scanned" footnote.** The gate is enforced by the flow itself.
 
+### v0.8: Hierarchy & breathing room (current)
+1. **Your orders header as a big count:** a large **"04"** with *orders to pick up* underneath (later *01 / of 4 scanned*, then *04 / of 4 scanned · all in your bag*). It gives the page a clear anchor and more space without adding text.
+2. **Delivery card no longer looks stretched.** The inner boxes (Screen · Row · Seat tiles, the slot block) keep **natural heights**, and the spare height goes into the **gaps between them**, so the card stays large but reads as calm, evenly spaced blocks.
+3. **Map view card fills the bottom of the screen.** The space is split evenly above and below the seat tiles. The gap between the *Slot · outlet* line and the buttons stays as it was.
+
 ---
 
-## 6. Current screen list (v0.7)
+## 6. Current screen list (v0.8)
 
 | ID | Screen | Key states |
 |---|---|---|
