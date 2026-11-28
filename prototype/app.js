@@ -145,10 +145,9 @@ function rList(st) {
   return `<div class="screen">
     ${statusBar()}
     ${toastHTML(st)}
-    <div class="head"><div><div class="title">${title}</div><div class="subtitle">${sub}</div></div>${helpBtn()}</div>
-    <div class="progress">${[0, 1, 2, 3].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>
+    <div class="head"><div class="title">${title}</div>${helpBtn()}</div>
     <div class="content">${groups.map(([label, list]) => list.length ? `<div class="sec-h"><span>${label}</span><span>${list.length}</span></div><div class="list">${list.map((o) => orderRow(o, st, nb && o.id === nb.id && n > 0)).join("")}</div>` : "").join("")}</div>
-    <div class="bottom">${done ? "" : `<div class="footnote">${I.lock}Seats show once all 4 are scanned</div>`}${cta}</div>
+    <div class="bottom">${cta}</div>
   </div>`;
 }
 
@@ -269,8 +268,8 @@ function stack(st) {
 
 function cardActions(o, st) {
   if (st.phase === "flash" || st.phase === "leave") return `<div class="c-done"><span>${I.check}</span>Delivered</div>`;
-  if (st.buzzing) return `<div class="c-hint">Watch for a phone lighting up in Row ${o.seat.row}</div><button class="cbtn buzzing"><span class="ripple"></span>${I.buzz}Buzzing…</button>`;
-  if (!st.buzzes) return `<div class="c-hint">Buzz when you reach Row ${o.seat.row}</div><button class="cbtn" data-act="buzz">${I.buzz}Buzz customer</button>`;
+  if (st.buzzing) return `<button class="cbtn buzzing"><span class="ripple"></span>${I.buzz}Buzzing…</button>`;
+  if (!st.buzzes) return `<button class="cbtn" data-act="buzz">${I.buzz}Buzz customer</button>`;
   const second = st.buzzes === 1
     ? `<button class="cbtn ghost" data-act="buzz">Buzz again · 1 left</button>`
     : `<button class="cbtn ghost" data-act="notfound">Can’t find them</button>`;

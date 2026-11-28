@@ -493,3 +493,20 @@ svg { display: block; }
 
 /* Run complete: centred between the top bar and the button */
 .screen.complete .ph { padding-bottom: 120px; }
+
+/* ───────────────────────── v0.7 ───────────────────────── */
+/* Your orders: one clean line — title + help */
+.head { align-items: center; padding-top: 34px; }
+.head .title { margin-top: 0; }
+.screen > .content { padding-top: 8px; }
+
+/* Delivery card: content fills the card, no dead gap above the button */
+.dcard:not(.compact) .c-seat { flex: 1.25; }
+.dcard:not(.compact) .c-seat div { justify-content: center; }
+.dcard:not(.compact) .c-seat b { font-size: 76px; }
+.dcard:not(.compact) .c-slot { flex: 1; }
+.c-actions { margin-top: 0; padding-top: 12px; }
+/* Same height in every state, so the card never jumps */
+.c-done { height: 60px; flex-direction: row; gap: 12px; border-radius: 30px; background: rgba(255, 255, 255, 0.14); }
+.c-done span { width: 36px; height: 36px; }
+.c-done svg { width: 18px; height: 18px; }

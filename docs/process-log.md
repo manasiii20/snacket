@@ -3,7 +3,7 @@
 
 **Project:** Cinema seat food delivery: the staff-side experience
 **Prototype:** `prototype/index.html` (clickable, in a phone frame) · Live link: https://claude.ai/artifact/W8agQe3sJ8HvbwpWKj6HQf
-**Current version:** v0.6
+**Current version:** v0.7
 
 ---
 
@@ -152,7 +152,7 @@ Recommendation: keep it to the **outlet name + order number** (they match the re
 
 Not recommended: customer name or phone (the buzz replaces them), item lists or prices (slow to read, not the staff member's job).
 
-### v0.6: Hierarchy over position (current)
+### v0.6: Hierarchy over position
 1. **Stack back on top, big card at the bottom, with the stack made visually quiet.**
    - *The dilemma:* Buzz should be easy to reach, but whatever sits on top might steal attention first.
    - *Resolution:* attention follows **size and colour**, not position. The "Up next" stack is now compact and muted (smaller cards, grey text, neutral slot badge). The big blue card still wins the first glance, and **Buzz / Delivered sit in the thumb zone** at the bottom of the screen.
@@ -164,14 +164,22 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
    - cards grouped into **Ready at counter · On the way · In your bag**, each with a count
    - slightly larger title and outlet names, roomier cards, consistent 10px gaps
 
+### v0.7: Cut what won't be read (current)
+*Principle applied:* in the moment, staff don't read helper text, so every instruction must live in a **button label or a big number**, not a caption.
+1. **Removed in-card captions** ("Buzz when you reach Row E", "Watch for a phone lighting up…"). The button itself says what to do (*Buzz customer* → *Buzzing…* → *Buzz again · 1 left* / *Delivered*).
+2. **Fixed the dead gap** between the content and the Buzz button. The Screen / Row / Seat tiles and the slot block now **stretch to fill the card**, so the card keeps its large size with no empty band, and the seat numbers got bigger (76pt).
+   - **The card no longer changes height between states** (map view included). Every action row is 60px tall, including the "Delivered" confirmation, which is now an inline pill.
+3. **Your orders header de-cluttered:** just the title (*4 orders to pick up* → *1 of 4 scanned* → *All 4 scanned*) and the help button on one line. Removed the subtitle and progress bar; the title and the "In your bag" section already show progress.
+4. **Removed the "Seats show once all 4 are scanned" footnote.** The gate is enforced by the flow itself.
+
 ---
 
-## 6. Current screen list (v0.6)
+## 6. Current screen list (v0.7)
 
 | ID | Screen | Key states |
 |---|---|---|
 | A0 | Notification | "4 orders assigned to you" |
-| A1 | Your orders | Grouped: Ready / On the way / In your bag · progress bar · in progress (next highlighted) · waiting on late order · all scanned → Start delivery |
+| A1 | Your orders | Grouped: Ready / On the way / In your bag · in progress (next highlighted) · waiting on late order · all scanned → Start delivery |
 | A2 | Scanner | Looking for QR · Matched → slot (2a, button "Done" → back to list) · Not your order (2b) · Variant A "Find this bag" (A/B) |
 | A3 | Delivery | List (quiet collapsed stack on top, big card with Buzz at the bottom) · Map (seat map + compact card) · Buzzing · Buzzed 1/2, 2/2 · Customer not found · Delivered swoosh |
 | A4 | Run complete | All delivered / with returns · "Next orders" → Your orders |
