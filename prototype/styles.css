@@ -534,3 +534,23 @@ svg { display: block; }
 .dl.map .dcard.compact .c-seat b { font-size: 48px; }
 .dl.map .dcard.compact .c-top + .c-seat,
 .dl.map .dcard.compact .c-seat + .c-slot-line { margin-top: auto; }
+
+/* ───────────────────────── v0.9 ───────────────────────── */
+/* Notification: larger icon, centred, no app-name line */
+.notif { align-items: center; gap: 14px; padding: 14px 16px 14px 14px; }
+.app-icon { width: 46px; height: 46px; border-radius: 12px; }
+.app-icon svg { width: 24px; height: 24px; }
+.notif-top { align-items: baseline; }
+.notif-top .notif-title { margin-top: 0; color: var(--text); font-size: 15px; }
+.notif-text { margin-top: 2px; }
+
+/* Your orders label: one step stronger */
+.big-l { color: var(--text); opacity: 0.78; font-weight: 500; font-size: 18px; }
+
+/* Delivery list: Up next sits lower and a touch larger; blue card gets shorter */
+.dl.list .stack-head { margin-top: 22px; font-size: 15px; }
+.dl.list .stack-head button { font-size: 14px; padding: 7px 13px; }
+.dl.list .stack .order.mini { min-height: 70px; padding: 10px 10px 10px 20px; }
+.dl.list .stack .order.mini .o-name { font-size: 16px; }
+.dl.list .stack .layer { height: 70px; }
+.dl.list .dcard { margin-top: 18px; min-height: 0; }

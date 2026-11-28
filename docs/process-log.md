@@ -3,7 +3,7 @@
 
 **Project:** Cinema seat food delivery: the staff-side experience
 **Prototype:** `prototype/index.html` (clickable, in a phone frame) · Live link: https://claude.ai/artifact/W8agQe3sJ8HvbwpWKj6HQf
-**Current version:** v0.8
+**Current version:** v0.9
 
 ---
 
@@ -172,14 +172,20 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 3. **Your orders header de-cluttered:** just the title (*4 orders to pick up* → *1 of 4 scanned* → *All 4 scanned*) and the help button on one line. Removed the subtitle and progress bar; the title and the "In your bag" section already show progress.
 4. **Removed the "Seats show once all 4 are scanned" footnote.** The gate is enforced by the flow itself.
 
-### v0.8: Hierarchy & breathing room (current)
+### v0.8: Hierarchy & breathing room
 1. **Your orders header as a big count:** a large **"04"** with *orders to pick up* underneath (later *01 / of 4 scanned*, then *04 / of 4 scanned · all in your bag*). It gives the page a clear anchor and more space without adding text.
 2. **Delivery card no longer looks stretched.** The inner boxes (Screen · Row · Seat tiles, the slot block) keep **natural heights**, and the spare height goes into the **gaps between them**, so the card stays large but reads as calm, evenly spaced blocks.
 3. **Map view card fills the bottom of the screen.** The space is split evenly above and below the seat tiles. The gap between the *Slot · outlet* line and the buttons stays as it was.
 
+### v0.9: Final polish before Figma (current)
+1. **Delivery list:** "Up next" moved slightly lower and one size larger, and the collapsed card is a little taller. This shortens the blue card, so its inner blocks sit closer and align better.
+2. **Notification banner:** larger app icon (46px), vertically centred with the text, and the "Snacket Ops" line removed. Title and "now" share the first line.
+3. **"orders to pick up" label** under the big count is one step stronger (darker, medium weight, 18px).
+4. **Screens transferred to Figma** (file: *Snacket*) as editable frames, one per screen state.
+
 ---
 
-## 6. Current screen list (v0.8)
+## 6. Current screen list (v0.9)
 
 | ID | Screen | Key states |
 |---|---|---|

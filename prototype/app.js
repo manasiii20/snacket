@@ -103,8 +103,7 @@ function rLock() {
     <button class="notif" data-go="list">
       <div class="app-icon">${I.bag}</div>
       <div class="notif-body">
-        <div class="notif-top"><span>Snacket Ops</span><span>now</span></div>
-        <div class="notif-title">4 orders assigned to you</div>
+        <div class="notif-top"><span class="notif-title">4 orders assigned to you</span><span>now</span></div>
         <div class="notif-text">Tap to start scanning at the counter.</div>
       </div>
     </button>
