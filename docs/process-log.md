@@ -183,6 +183,10 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 3. **"orders to pick up" label** under the big count is one step stronger (darker, medium weight, 18px).
 4. **Screens transferred to Figma** (file: *Snacket*) as editable frames, one per screen state.
 
+### Live showcase
+- **Live page** at the repository root (`index.html`): one realistic iPhone (black bezel, titanium rim, side buttons) running the full clickable flow, light theme, no side panels.
+- **Content synced with the Figma edits:** outlets *Shiv Sagar (#4821, slot 1) · Theobroma (#4816, slot 2, the late order) · Starbucks (#4807, slot 3) · Cream Centre (#4815, slot 4)*, clock 10:44, "Start Delivery", "of 4 scanned / all in your bag".
+
 ---
 
 ## 6. Current screen list (v0.9)

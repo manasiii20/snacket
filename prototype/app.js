@@ -5,10 +5,10 @@
 // ───────────────────────── Data ─────────────────────────
 // `slot` = delivery sequence decided by the system (revealed only on scan).
 const ORDERS = [
-  { id: "4821", outlet: "McDonald's", slot: 3, ready: true,  seat: { screen: 4, row: "C", no: 9 } },
-  { id: "4807", outlet: "Starbucks",  slot: 1, ready: true,  seat: { screen: 2, row: "E", no: 12 } },
-  { id: "4833", outlet: "Domino's",   slot: 4, ready: true,  seat: { screen: 4, row: "F", no: 3 } },
-  { id: "4840", outlet: "Theobroma",  slot: 2, ready: false, seat: { screen: 2, row: "H", no: 7 }, eta: "3 min", etaShort: "3m" },
+  { id: "4807", outlet: "Starbucks",    slot: 3, ready: true,  seat: { screen: 4, row: "C", no: 9 } },
+  { id: "4821", outlet: "Shiv Sagar",   slot: 1, ready: true,  seat: { screen: 2, row: "E", no: 12 } },
+  { id: "4815", outlet: "Cream Centre", slot: 4, ready: true,  seat: { screen: 4, row: "F", no: 3 } },
+  { id: "4816", outlet: "Theobroma",    slot: 2, ready: false, seat: { screen: 2, row: "H", no: 7 }, eta: "3 min", etaShort: "3m" },
 ];
 const WRONG = { id: "5130", outlet: "Burger King" };
 
@@ -82,7 +82,7 @@ I.map = P('<rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 9h16M8
 I.chev = P('<path d="M6 9l6 6 6-6"/>');
 
 // ───────────────────────── Components ─────────────────────────
-const statusBar = (light) => `<div class="statusbar ${light ? "light" : ""}"><span class="sb-time">7:42</span><span></span>${statusIcons}</div>`;
+const statusBar = (light) => `<div class="statusbar ${light ? "light" : ""}"><span class="sb-time">10:44</span><span></span>${statusIcons}</div>`;
 const toastHTML = (st) => (st.toast ? `<div class="toast"><b>${st.toast.title}</b><span>${st.toast.text}</span></div>` : "");
 const helpBtn = (cls = "") => `<button class="icon-btn ${cls}" aria-label="Help">${I.help}</button>`;
 
@@ -99,7 +99,7 @@ function grid2(st, cur, cls = "") {
 function rLock() {
   return `<div class="screen lock">
     ${statusBar()}
-    <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">7:42</div></div>
+    <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">10:44</div></div>
     <button class="notif" data-go="list">
       <div class="app-icon">${I.bag}</div>
       <div class="notif-body">
@@ -137,14 +137,14 @@ function rList(st) {
     ["In your bag", sorted.filter((o) => st.scanned[o.id]).sort((a, b) => a.slot - b.slot)],
   ];
   let title, sub, cta;
-  if (done) { title = "All 4 scanned"; sub = "Seats are unlocked"; cta = `<button class="btn primary" data-act="start">Start delivery ${I.arrow}</button>`; }
+  if (done) { title = "All 4 scanned"; sub = "Seats are unlocked"; cta = `<button class="btn primary" data-act="start">Start Delivery ${I.arrow}</button>`; }
   else if (wait) { title = `${n} of 4 scanned`; sub = `Waiting for ${wait.outlet}`; cta = `<button class="btn waiting"><span class="spinner"></span>Waiting for ${wait.outlet}</button>`; }
   else { title = n ? `${n} of 4 scanned` : `${ORDERS.length} orders to pick up`; sub = n ? `Next: ${nb.outlet}` : "Find each bag at the counter and scan it"; cta = `<button class="btn primary" data-go="scanner">${I.scan}${n ? "Scan next" : "Start scanning"}</button>`; }
 
   return `<div class="screen">
     ${statusBar()}
     ${toastHTML(st)}
-    <div class="head big"><div><div class="big-n">${String(n === 0 ? ORDERS.length : n).padStart(2, "0")}</div><div class="big-l">${n === 0 ? "orders to pick up" : done ? "of 4 scanned · all in your bag" : "of 4 scanned"}</div></div>${helpBtn()}</div>
+    <div class="head big"><div><div class="big-n">${String(n === 0 ? ORDERS.length : n).padStart(2, "0")}</div><div class="big-l">${n === 0 ? "orders to pick up" : done ? "of 4 scanned / all in your bag" : "of 4 scanned"}</div></div>${helpBtn()}</div>
     <div class="content">${groups.map(([label, list]) => list.length ? `<div class="sec-h"><span>${label}</span><span>${list.length}</span></div><div class="list">${list.map((o) => orderRow(o, st, nb && o.id === nb.id && n > 0)).join("")}</div>` : "").join("")}</div>
     <div class="bottom">${cta}</div>
   </div>`;
@@ -340,7 +340,9 @@ function rComplete(st) {
 }
 
 const SCREENS = { lock: rLock, list: rList, scanner: rScanner, deliver: rDeliver, complete: rComplete };
-const device = (st) => `<div class="device ${THEME}"><div class="viewport">${SCREENS[st.screen](st)}</div><div class="island"></div><div class="home-ind"></div></div>`;
+const LIVE = document.body.classList.contains("live");
+const HW = `<i class="hw hw-action"></i><i class="hw hw-vol1"></i><i class="hw hw-vol2"></i><i class="hw hw-power"></i>`;
+const device = (st) => `<div class="device ${THEME}">${LIVE ? HW : ""}<div class="viewport">${SCREENS[st.screen](st)}</div><div class="island"></div><div class="home-ind"></div></div>`;
 
 // ───────────────────────── Render ─────────────────────────
 const stage = document.getElementById("stage");
@@ -356,17 +358,17 @@ function render() {
   renderJump(); fit();
 }
 
-const ALL3 = { 4821: 3, 4807: 1, 4833: 4 };
-const ALL4 = { ...ALL3, 4840: 2 };
+const ALL3 = { 4807: 3, 4821: 1, 4815: 4 };
+const ALL4 = { ...ALL3, 4816: 2 };
 const D = { screen: "deliver", arrived: true, scanned: ALL4 };
 const BOARD = [
   ["A0", "Notification", { screen: "lock" }],
   ["A1", "Your orders", { screen: "list" }],
   ["A2", "Scanner", { screen: "scanner" }],
-  ["A2a", "Matched → slot 3", { screen: "scanner", sheet: "match", current: "4821", found: true, scanned: { 4821: 3 } }],
+  ["A2a", "Matched → slot 3", { screen: "scanner", sheet: "match", current: "4807", found: true, scanned: { 4807: 3 } }],
   
-  ["A1", "After a scan · back to list", { screen: "list", scanned: { 4821: 3 } }],
-  ["A2b", "Not your order", { screen: "scanner", sheet: "error", found: true, forceError: true, scanned: { 4821: 3 } }],
+  ["A1", "After a scan · back to list", { screen: "list", scanned: { 4807: 3 } }],
+  ["A2b", "Not your order", { screen: "scanner", sheet: "error", found: true, forceError: true, scanned: { 4807: 3 } }],
   ["A1", "Waiting on late order", { screen: "list", scanned: ALL3 }],
   ["A1", "All scanned", { screen: "list", arrived: true, scanned: ALL4 }],
   ["A3", "Delivery 1 · list", { ...D }],
@@ -377,8 +379,8 @@ const BOARD = [
   ["A3", "Buzzed twice", { ...D, buzzes: 2 }],
   ["A3x", "Customer not found", { ...D, buzzes: 2, sheet: "notfound" }],
   ["A3", "Delivered", { ...D, buzzes: 1, phase: "flash" }],
-  ["A3", "Delivery 3 · Screen 4 map", { ...D, view: "map", queue: ["4821", "4833"], done: ["4807", "4840"] }],
-  ["A4", "Run complete", { screen: "complete", done: ["4807", "4840", "4821", "4833"] }],
+  ["A3", "Delivery 3 · Screen 4 map", { ...D, view: "map", queue: ["4807", "4815"], done: ["4821", "4816"] }],
+  ["A4", "Run complete", { screen: "complete", done: ["4821", "4816", "4807", "4815"] }],
 ];
 
 function renderAll() {
@@ -393,21 +395,24 @@ const JUMPS = [
   ["A0", "Notification", () => reset({ screen: "lock" })],
   ["A1", "Your orders", () => reset({ screen: "list" })],
   ["A2", "Scanner", () => { reset({ screen: "list" }); go("scanner"); }],
-  ["A2a", "Matched → slot", () => reset({ screen: "scanner", sheet: "match", current: "4821", found: true, scanned: { 4821: 3 } })],
+  ["A2a", "Matched → slot", () => reset({ screen: "scanner", sheet: "match", current: "4807", found: true, scanned: { 4807: 3 } })],
   ["A2b", "Not your order", () => reset({ screen: "scanner", sheet: "error", found: true, forceError: true })],
   ["A3", "Delivering", () => reset({ ...D })],
-  ["A4", "Run complete", () => reset({ screen: "complete", done: ["4807", "4840", "4821", "4833"] })],
+  ["A4", "Run complete", () => reset({ screen: "complete", done: ["4821", "4816", "4807", "4815"] })],
 ];
 function renderJump() {
   const key = S.sheet ? `${S.screen}-${S.sheet}` : S.screen;
   const map = { lock: "A0", list: "A1", scanner: "A2", "scanner-match": "A2a", "scanner-error": "A2b", deliver: "A3", complete: "A4" };
-  document.getElementById("jump").innerHTML = JUMPS.map(([id, label], i) =>
+  const jumpEl = document.getElementById("jump");
+  if (!jumpEl) return;
+  jumpEl.innerHTML = JUMPS.map(([id, label], i) =>
     `<button data-jump="${i}" class="${MODE === "proto" && map[key] === id ? "on" : ""}"><span>${id}</span>${label}</button>`).join("");
 }
 
 function fit() {
   const r = stage.getBoundingClientRect();
-  const sc = Math.min(1, (r.height - 48) / 866, (r.width - 32) / 412);
+  const [H, W] = LIVE ? [924, 450] : [866, 412];
+  const sc = Math.min(1, (r.height - 40) / H, (r.width - 24) / W);
   document.documentElement.style.setProperty("--sc", sc.toFixed(3));
 }
 

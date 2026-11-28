@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Snacket Ops · Staff App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Inter:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="prototype/styles.css" />
+  <style>
+    /* Live showcase: one phone, no panels */
+    body.live { display: block; height: 100vh; overflow: hidden;
+      background: radial-gradient(70% 60% at 50% 40%, #f6f6f4 0%, #e4e4e1 100%); }
+    body.live .stage { width: 100vw; height: 100vh; }
+
+    /* Realistic iPhone hardware: black bezel, titanium rim, side buttons */
+    body.live .device {
+      border-radius: 62px;
+      box-shadow:
+        0 0 0 12px #0c0c0d,
+        0 0 0 14px #3d3d42,
+        0 0 0 15px #1b1b1d,
+        0 60px 120px -30px rgba(0, 0, 0, 0.45),
+        0 20px 40px -20px rgba(0, 0, 0, 0.3);
+    }
+    body.live .viewport { border-radius: 52px; }
+    body.live .hw { position: absolute; width: 5px; border-radius: 2px;
+      background: linear-gradient(90deg, #2a2a2e, #4a4a50 50%, #2a2a2e); }
+    body.live .hw-action { left: -20px; top: 150px; height: 34px; }
+    body.live .hw-vol1 { left: -20px; top: 214px; height: 62px; }
+    body.live .hw-vol2 { left: -20px; top: 292px; height: 62px; }
+    body.live .hw-power { right: -20px; top: 236px; height: 96px; }
+  </style>
+</head>
+<body class="live">
+  <main class="stage" id="stage"></main>
+  <script src="prototype/app.js"></script>
+</body>
+</html>
