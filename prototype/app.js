@@ -339,7 +339,37 @@ function rComplete(st) {
   </div>`;
 }
 
-const SCREENS = { lock: rLock, list: rList, scanner: rScanner, deliver: rDeliver, complete: rComplete };
+// ───────────────────────── B1 · Moviegoer: buzz notification ─────────────────────────
+function rCustomer() {
+  const o = byId("4821");
+  const steps = ["Ordered", "Picked up", "In the hall", "At your seat"];
+  return `<div class="screen cust">
+    ${statusBar(true)}
+    <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">10:44</div></div>
+    <div class="live">
+      <div class="live-meta"><span class="live-brand">snacket</span><span>now</span></div>
+      <div class="live-top">
+        <div class="live-icon"><i></i><i></i>${I.buzz}</div>
+        <div class="live-head">
+          <div class="live-title">Your order is here</div>
+          <div class="live-sub">Look up, staff is at Row ${o.seat.row}</div>
+        </div>
+      </div>
+      <div class="live-chips">
+        <span><small>Screen</small>${o.seat.screen}</span>
+        <span><small>Seat</small>${seatCode(o)}</span>
+        <span class="wide"><small>Order</small>${o.outlet} · #${o.id}</span>
+      </div>
+      <div class="live-track">
+        <div class="lt-bar"><i></i><b></b></div>
+        <div class="lt-steps">${steps.map((s, i) => `<span class="${i === steps.length - 1 ? "on" : ""}">${s}</span>`).join("")}</div>
+      </div>
+    </div>
+    <div class="lock-foot"><div class="icon-btn">${I.torch}</div><div class="icon-btn">${I.camera}</div></div>
+  </div>`;
+}
+
+const SCREENS = { lock: rLock, list: rList, scanner: rScanner, deliver: rDeliver, complete: rComplete, customer: rCustomer };
 const LIVE = document.body.classList.contains("live");
 const HW = `<i class="hw hw-action"></i><i class="hw hw-vol1"></i><i class="hw hw-vol2"></i><i class="hw hw-power"></i>`;
 const device = (st) => `<div class="device ${THEME}">${LIVE ? HW : ""}<div class="viewport">${SCREENS[st.screen](st)}</div><div class="island"></div><div class="home-ind"></div></div>`;
@@ -381,6 +411,7 @@ const BOARD = [
   ["A3", "Delivered", { ...D, buzzes: 1, phase: "flash" }],
   ["A3", "Delivery 3 · Screen 4 map", { ...D, view: "map", queue: ["4807", "4815"], done: ["4821", "4816"] }],
   ["A4", "Run complete", { screen: "complete", done: ["4821", "4816", "4807", "4815"] }],
+  ["B1", "Moviegoer · buzz notification", { screen: "customer" }],
 ];
 
 function renderAll() {
@@ -399,10 +430,11 @@ const JUMPS = [
   ["A2b", "Not your order", () => reset({ screen: "scanner", sheet: "error", found: true, forceError: true })],
   ["A3", "Delivering", () => reset({ ...D })],
   ["A4", "Run complete", () => reset({ screen: "complete", done: ["4821", "4816", "4807", "4815"] })],
+  ["B1", "Moviegoer · buzz", () => reset({ screen: "customer" })],
 ];
 function renderJump() {
   const key = S.sheet ? `${S.screen}-${S.sheet}` : S.screen;
-  const map = { lock: "A0", list: "A1", scanner: "A2", "scanner-match": "A2a", "scanner-error": "A2b", deliver: "A3", complete: "A4" };
+  const map = { lock: "A0", list: "A1", scanner: "A2", "scanner-match": "A2a", "scanner-error": "A2b", deliver: "A3", complete: "A4", customer: "B1" };
   const jumpEl = document.getElementById("jump");
   if (!jumpEl) return;
   jumpEl.innerHTML = JUMPS.map(([id, label], i) =>
