@@ -72,6 +72,8 @@ const nextBag = (st) => ORDERS.find((o) => !st.scanned[o.id] && isReady(o, st));
 const pending = (st) => ORDERS.filter((o) => !st.scanned[o.id] && !isReady(o, st));
 const allIn = (st) => nScanned(st) === ORDERS.length;
 const byId = (id) => ORDERS.find((o) => o.id === id);
+// The bag the staff member tapped (if still to scan), otherwise the suggested next bag.
+const targetBag = (st) => { const p = st.pick && byId(st.pick); return p && !st.scanned[p.id] && isReady(p, st) ? p : nextBag(st); };
 const seatCode = (o) => `${o.seat.row}${o.seat.no}`;
 const ensureQueue = (st) => { if (!st.queue) st.queue = [...ORDERS].sort((a, b) => a.slot - b.slot).map((o) => o.id); };
 
@@ -117,7 +119,7 @@ function orderRow(o, st, isNext) {
   const just = st.just === o.id ? "just" : "";
   if (slot) return `<div class="order done ${just}"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id} · in slot ${slot}</div></div><div class="badge slot">${slot}</div></div>`;
   if (!isReady(o, st)) return `<div class="order arriving"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id} · coming from the outlet</div></div><div class="badge eta">${I.clock}${o.eta}</div></div>`;
-  return `<div class="order ${isNext ? "next" : ""} ${just}" data-go="scanner"><div class="o-main">${isNext ? `<div class="o-tag">Scan next</div>` : ""}<div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id}</div></div><div class="badge">${I.scan}</div></div>`;
+  return `<div class="order tappable ${isNext ? "next" : ""} ${just}" data-act="scan-this" data-id="${o.id}"><div class="o-main">${isNext ? `<div class="o-tag">Scan next</div>` : ""}<div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id}</div></div><div class="badge scan-badge">${I.scan}</div></div>`;
 }
 
 function rList(st) {
@@ -170,7 +172,7 @@ function receipt(o) {
 }
 function rScanner(st) {
   const bad = st.sheet === "error" || st.forceError;
-  const nb = nextBag(st);
+  const nb = targetBag(st);
   const target = st.sheet === "match" ? byId(st.current) : bad ? WRONG : nb;
   const chip = st.found
     ? bad ? `<div class="cam-chip bad">${I.alert}Not your order</div>` : `<div class="cam-chip ok">${I.check}Matched</div>`
@@ -269,7 +271,10 @@ function stack(st) {
     return `<div class="stack-head"><span>Up next</span><button data-act="stack">Show less</button></div>
       <div class="list tight">${rest.map((o) => miniRow(o, st)).join("")}${past.join("")}</div>`;
   }
-  if (!rest.length) return `<div class="stack-head"><span>${past.length} done</span><button data-act="stack">Show</button></div>`;
+  if (!rest.length) return `<div class="stack-head"><span>Up next</span><button data-act="stack">${past.length} done</button></div>
+    <div class="stack" data-act="stack" style="--layers:0">
+      <div class="order mini none"><div class="o-main"><div class="o-name">No more deliveries</div><div class="o-sub">This is your last one for this run</div></div><div class="badge">${I.check}</div></div>
+    </div>`;
   const layers = Math.min(rest.length - 1, 2);
   return `<div class="stack-head"><span>Up next</span>${rest.length > 1 || past.length ? `<button data-act="stack">${rest.length - 1 ? `+${rest.length - 1} more` : `${past.length} done`}</button>` : ""}</div>
     <div class="stack ${st.enter ? "shift" : ""}" data-act="stack" style="--layers:${layers}">
@@ -485,6 +490,7 @@ function go(screen) {
   clearTimers();
   S.screen = screen; S.sheet = null; S.found = false;
   if (screen !== "list") S.just = null;
+  if (screen === "list") S.pick = null;
   render();
   if (screen === "scanner") later(detect, 1800);
   if (screen === "list") { maybeScheduleArrival(); later(() => { S.just = null; }, 1300); }
@@ -498,7 +504,7 @@ function detect() {
     later(() => { S.sheet = "error"; render(); }, 380);
     return;
   }
-  const o = nextBag(S);
+  const o = targetBag(S);
   if (!o) return;
   S.found = true; render(); vibrate(35);
   later(() => { S.scanned[o.id] = o.slot; S.current = o.id; S.sheet = "match"; render(); vibrate([0, 30, 60, 30]); }, 480);
@@ -531,10 +537,11 @@ function nextDelivery() {
   S.enter = true; render(); S.enter = false;
 }
 
-function act(name) {
+function act(name, el) {
   switch (name) {
+    case "scan-this": S.pick = el && el.dataset.id; return go("scanner");
     case "placed":
-      S.just = S.current; S.sheet = null; S.current = null;
+      S.just = S.current; S.sheet = null; S.current = null; S.pick = null;
       if (allIn(S)) return startDelivery();
       if (VARIANT === "A" && nextBag(S)) { S.found = false; render(); later(detect, 1800); return; }
       return go("list");
@@ -575,7 +582,7 @@ document.addEventListener("click", (e) => {
   if (v) { VARIANT = v.dataset.variant; syncMode(); last.screen = null; return render(); }
   if (MODE === "all") return;
   const a = e.target.closest("[data-act]");
-  if (a) return act(a.dataset.act);
+  if (a) return act(a.dataset.act, a);
   const g = e.target.closest("[data-go]");
   if (g) return go(g.dataset.go);
 });

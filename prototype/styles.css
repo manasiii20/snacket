@@ -673,3 +673,15 @@ svg { display: block; }
 .vf { top: 272px; width: 290px; height: 300px; box-shadow: none; z-index: 5; }
 @keyframes sweep { to { top: 276px; } }
 .scanner .statusbar { color: #151515; }
+
+/* ───────────────────────── v1.4 ───────────────────────── */
+/* Clip the screen to its rounded shape so the blurred/zoomed camera never spills past the corners */
+.viewport { clip-path: inset(0 round 58px); isolation: isolate; }
+/* Your orders: whole card and its scan badge are tap targets */
+.order.tappable { cursor: pointer; }
+.order.tappable:active { transform: scale(0.99); }
+.scan-badge svg { color: var(--blue-600) !important; }
+/* Last delivery: quiet "nothing left" card in the Up next slot */
+.dl.list .stack .order.mini.none .o-name { color: var(--text-2); }
+.dl.list .stack .order.mini.none .badge { background: var(--chip); }
+.dl.list .stack .order.mini.none .badge svg { width: 18px; height: 18px; color: var(--text-2); }
