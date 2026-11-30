@@ -660,3 +660,16 @@ svg { display: block; }
 @keyframes sweep { to { top: 256px; } }
 .cam-bag { top: 70px; }
 .receipt { top: 100px; }
+
+/* ───────────────────────── v1.3 · Google Pay-style focus: sharp in the frame, soft outside ───────────────────────── */
+/* Camera is "zoomed in" (scene ×1.45 around the screen centre) so the QR is large; frame 290×300 centred at 422px. */
+.scene { position: absolute; inset: 0; transform-origin: 195px 422px; transform: scale(1.45); }
+.cam-bag { top: 57px; }
+.receipt { top: 87px; }
+.cam-soft { filter: blur(5px); }
+.cam-veil { position: absolute; inset: 0; z-index: 3; background: rgba(240, 240, 238, 0.22); pointer-events: none; }
+.vf-win { position: absolute; left: 50px; top: 272px; width: 290px; height: 300px; border-radius: 30px; overflow: hidden; z-index: 4; }
+.cam.cam-copy { inset: auto; left: -50px; top: -272px; width: 390px; height: 844px; }
+.vf { top: 272px; width: 290px; height: 300px; box-shadow: none; z-index: 5; }
+@keyframes sweep { to { top: 276px; } }
+.scanner .statusbar { color: #151515; }

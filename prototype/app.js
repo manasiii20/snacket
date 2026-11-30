@@ -212,13 +212,14 @@ function rScanner(st) {
     </div>`;
   }
 
+  // Camera scene drawn twice: soft (blurred, faded) everywhere, sharp inside the scan frame — like Google Pay / Lens.
+  const scene = target ? `<div class="scene"><div class="cam-bag"></div>${receipt(target)}</div>` : "";
   return `<div class="screen scanner">
-    <div class="cam">
-      ${target ? `<div class="cam-bag"></div>
-      ${receipt(target)}` : ""}
-    </div>
+    <div class="cam cam-soft">${scene}</div>
+    <div class="cam-veil"></div>
+    <div class="vf-win"><div class="cam cam-copy">${scene}</div></div>
     <div class="vf ${st.found ? (bad ? "bad found" : "found") : ""}" data-act="scan-now"><i></i><i></i><i></i><i></i><div class="line"></div></div>
-    ${statusBar(true)}
+    ${statusBar(false)}
     <div class="cam-top"><button class="icon-btn" data-go="list">${I.close}</button>${helpBtn()}</div>
     ${chip}
     <div class="cam-bottom">
