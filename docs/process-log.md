@@ -187,6 +187,10 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 - **Live page** at the repository root (`index.html`): one realistic iPhone (black bezel, titanium rim, side buttons) running the full clickable flow, light theme, no side panels.
 - **Content synced with the Figma edits:** outlets *Shiv Sagar (#4821, slot 1) · Theobroma (#4816, slot 2, the late order) · Starbucks (#4807, slot 3) · Cream Centre (#4815, slot 4)*, clock 10:44, "Start Delivery", "of 4 scanned / all in your bag".
 
+### Moviegoer touchpoint + real receipt
+- **B1 · Moviegoer buzz notification:** a Live Activity-style card at the bottom of the customer's lock screen. The phone icon vibrates, and the card says *"Your order is here · Look up, staff is at Row E"*, shows the badges Screen · Seat · Order, and has a progress track *Ordered → Picked up → In the hall → At your seat*. Light and dark versions.
+- **Scanner shows the real printed receipt** (based on the outlet receipt reference): outlet name and order number at the top, items, total, "Thank you! Visit again.", then the QR and "Scan for delivery". The **viewfinder frames only the QR**, and the rest of the receipt stays visible around it as context that this is the order receipt. The status chip ("Looking for QR…" / "Matched") moved to the top bar.
+
 ---
 
 ## 6. Current screen list (v0.9)
@@ -197,6 +201,7 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 | A1 | Your orders | Grouped: Ready / On the way / In your bag · in progress (next highlighted) · waiting on late order · all scanned → Start delivery |
 | A2 | Scanner | Looking for QR · Matched → slot (2a, button "Done" → back to list) · Not your order (2b) · Variant A "Find this bag" (A/B) |
 | A3 | Delivery | List (quiet collapsed stack on top, big card with Buzz at the bottom) · Map (seat map + compact card) · Buzzing · Buzzed 1/2, 2/2 · Customer not found · Delivered swoosh |
+| B1 | Moviegoer lock screen | Buzz notification (Live Activity style), light + dark |
 | A4 | Run complete | All delivered / with returns · "Next orders" → Your orders |
 
 ---
