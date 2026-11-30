@@ -212,11 +212,12 @@ function rScanner(st) {
     </div>`;
   }
 
+  // Camera scene is drawn twice: greyed + dimmed everywhere, full colour inside the scan window.
+  const scene = target ? `<div class="cam-bag"></div>${receipt(target)}` : "";
   return `<div class="screen scanner">
-    <div class="cam">
-      ${target ? `<div class="cam-bag"></div>
-      ${receipt(target)}` : ""}
-    </div>
+    <div class="cam cam-grey">${scene}</div>
+    <div class="cam-dim"></div>
+    <div class="vf-win"><div class="cam cam-copy">${scene}</div></div>
     <div class="vf ${st.found ? (bad ? "bad found" : "found") : ""}" data-act="scan-now"><i></i><i></i><i></i><i></i><div class="line"></div></div>
     ${statusBar(true)}
     <div class="cam-top"><button class="icon-btn" data-go="list">${I.close}</button>${helpBtn()}</div>
