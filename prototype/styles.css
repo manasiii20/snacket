@@ -595,3 +595,57 @@ svg { display: block; }
 .live-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: rgba(255, 255, 255, 0.5); margin: -4px 2px 14px; }
 .live-brand { font-size: 15px; font-weight: 700; color: #fff; align-self: auto; }
 .live-sub { white-space: nowrap; }
+
+/* ───────────────────────── v1.0 · Real receipt in the scanner ───────────────────────── */
+.cam-bag { top: 120px; width: 320px; height: 600px; }
+.receipt { top: 150px; width: 238px; padding: 20px 18px 18px; transform: translateX(-50%) rotate(-1.2deg);
+  background: linear-gradient(172deg, #f6f5f1 0%, #efeee9 38%, #f4f3ef 62%, #ebeae4 100%);
+  color: #161616; font-family: "Cousine", ui-monospace, monospace; border-radius: 0; filter: none;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 8px 51% repeat-x,
+                conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 8px 51% repeat-x;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 8px 51% repeat-x,
+                conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 8px 51% repeat-x;
+  box-shadow: none; }
+.receipt::before { display: none; }
+.r-outlet { font-family: "Cousine", ui-monospace, monospace; font-weight: 700; font-size: 24px; text-transform: none; text-align: center; letter-spacing: -0.02em; margin-top: 6px; }
+.r-id { text-align: center; font-size: 17px; margin-top: 2px; }
+.r-rule { border-top: 1.5px dashed rgba(0, 0, 0, 0.55); margin: 10px 0; }
+.r-item { font-size: 12.5px; line-height: 1.35; margin-bottom: 6px; }
+.r-line { display: flex; justify-content: space-between; padding-left: 4px; }
+.r-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 19px; }
+.r-thanks { text-align: center; font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.receipt .r-qr { width: 104px; height: 104px; margin: 10px auto 6px; }
+.r-scan { text-align: center; font-size: 12.5px; }
+
+/* Viewfinder frames only the QR; the rest of the receipt stays visible as context */
+.vf { top: 408px; width: 196px; height: 196px; border-radius: 28px; box-shadow: 0 0 0 999px rgba(8, 8, 10, 0.42); }
+.vf i { width: 40px; height: 40px; }
+.vf i:nth-child(1) { border-top-left-radius: 28px; } .vf i:nth-child(2) { border-top-right-radius: 28px; }
+.vf i:nth-child(3) { border-bottom-left-radius: 28px; } .vf i:nth-child(4) { border-bottom-right-radius: 28px; }
+@keyframes sweep { to { top: 172px; } }
+.cam-chip { top: 66px; }
+
+/* ───────────────────────── B1 · light theme counterpart ───────────────────────── */
+.device.light .screen.cust { color: var(--text); background: linear-gradient(180deg, #cfdaf0 0%, #e7ebf3 45%, #f3f2ef 100%); }
+.device.light:has(.cust) .home-ind { background: var(--text); }
+.device.light .cust .lock-date { color: rgba(21, 21, 21, 0.7); }
+.device.light .cust .lock-time { color: #1b2540; }
+.device.light .cust .lock-foot .icon-btn { background: rgba(255, 255, 255, 0.55); color: var(--text); }
+.device.light .live { color: var(--text); background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 16px 40px rgba(30, 40, 70, 0.14), 0 0 50px rgba(47, 102, 246, 0.16); }
+.device.light .live-meta { color: var(--text-2); }
+.device.light .live-brand { color: var(--text); }
+.device.light .live-sub { color: var(--text-2); }
+.device.light .live-chips span { background: var(--card); }
+.device.light .live-chips small { color: var(--text-2); }
+.device.light .lt-bar { background: #dfe4ef; }
+.device.light .lt-bar b { box-shadow: 0 0 0 5px rgba(47, 102, 246, 0.25), 0 0 14px rgba(77, 127, 248, 0.5); border: 0; }
+.device.light .lt-steps { color: var(--text-3); }
+.device.light .lt-steps span.on { color: var(--blue-700); }
+.vf { top: 430px; width: 168px; height: 168px; border-radius: 24px; }
+.vf i { width: 36px; height: 36px; }
+.vf i:nth-child(1) { border-top-left-radius: 24px; } .vf i:nth-child(2) { border-top-right-radius: 24px; }
+.vf i:nth-child(3) { border-bottom-left-radius: 24px; } .vf i:nth-child(4) { border-bottom-right-radius: 24px; }
+.vf .line { left: 18px; right: 18px; top: 18px; }
+@keyframes sweep { to { top: 148px; } }
+.vf { top: 400px; }

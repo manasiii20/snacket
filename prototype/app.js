@@ -5,12 +5,12 @@
 // ───────────────────────── Data ─────────────────────────
 // `slot` = delivery sequence decided by the system (revealed only on scan).
 const ORDERS = [
-  { id: "4807", outlet: "Starbucks",    slot: 3, ready: true,  seat: { screen: 4, row: "C", no: 9 } },
-  { id: "4821", outlet: "Shiv Sagar",   slot: 1, ready: true,  seat: { screen: 2, row: "E", no: 12 } },
-  { id: "4815", outlet: "Cream Centre", slot: 4, ready: true,  seat: { screen: 4, row: "F", no: 3 } },
-  { id: "4816", outlet: "Theobroma",    slot: 2, ready: false, seat: { screen: 2, row: "H", no: 7 }, eta: "3 min", etaShort: "3m" },
+  { id: "4807", outlet: "Starbucks",    slot: 3, ready: true,  items: [["Caffe Latte", 1, 290], ["Blueberry Muffin", 1, 210]],  seat: { screen: 4, row: "C", no: 9 } },
+  { id: "4821", outlet: "Shiv Sagar",   slot: 1, ready: true,  items: [["Cheese Chilli Nachos", 1, 120], ["Veg Sandwich", 1, 190]],  seat: { screen: 2, row: "E", no: 12 } },
+  { id: "4815", outlet: "Cream Centre", slot: 4, ready: true,  items: [["Chole Bhature", 1, 320], ["Fudge Sundae", 1, 260]],  seat: { screen: 4, row: "F", no: 3 } },
+  { id: "4816", outlet: "Theobroma",    slot: 2, ready: false, items: [["Choco Brownie", 2, 110], ["Cold Coffee", 1, 180]], seat: { screen: 2, row: "H", no: 7 }, eta: "3 min", etaShort: "3m" },
 ];
-const WRONG = { id: "5130", outlet: "Burger King" };
+const WRONG = { id: "5130", outlet: "Burger King", items: [["Whopper Meal", 1, 229], ["Peri Peri Fries", 1, 109]] };
 
 // ───────────────────────── Icons ─────────────────────────
 const P = (d, sw = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -45,7 +45,7 @@ function qr(seed) {
   const fz = (x, y) => (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
   let cells = "";
   for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) if (!fz(x, y) && rnd() > 0.5) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
-  const f = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#f3f0e9"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`;
+  const f = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#f2f1ec"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`;
   return `<svg class="r-qr" viewBox="0 0 21 21" shape-rendering="crispEdges" fill="#121212">${cells}${f(0, 0)}${f(14, 0)}${f(0, 14)}</svg>`;
 }
 
@@ -151,6 +151,23 @@ function rList(st) {
 }
 
 // ───────────────────────── A2 · Scanner ─────────────────────────
+// Printed receipt stapled to the bag: outlet + order no. on top, items, total, QR at the bottom.
+function receipt(o) {
+  const items = o.items || [];
+  const total = items.reduce((s, [, q, p]) => s + q * p, 0);
+  return `<div class="receipt">
+    <div class="r-outlet">${o.outlet}</div>
+    <div class="r-id">#${o.id}</div>
+    <div class="r-rule"></div>
+    ${items.map(([n, q, p]) => `<div class="r-item"><div>${n}</div><div class="r-line"><span>${q} x ${p}</span><span>₹${q * p}</span></div></div>`).join("")}
+    <div class="r-rule"></div>
+    <div class="r-total"><span>Total</span><span>₹${total}</span></div>
+    <div class="r-rule"></div>
+    <div class="r-thanks">Thank you!<br>Visit again.</div>
+    ${qr(parseInt(o.id, 10))}
+    <div class="r-scan">Scan for delivery</div>
+  </div>`;
+}
 function rScanner(st) {
   const bad = st.sheet === "error" || st.forceError;
   const nb = nextBag(st);
@@ -198,12 +215,7 @@ function rScanner(st) {
   return `<div class="screen scanner">
     <div class="cam">
       ${target ? `<div class="cam-bag"></div>
-      <div class="receipt">
-        <div class="r-outlet">${target.outlet}</div>
-        <div class="r-meta"><span>SNACKET #${target.id}</span><span>SEAT DELIVERY</span></div>
-        ${qr(parseInt(target.id, 10))}
-        <div class="r-foot">SCAN TO PICK UP</div>
-      </div>` : ""}
+      ${receipt(target)}` : ""}
     </div>
     <div class="vf ${st.found ? (bad ? "bad found" : "found") : ""}" data-act="scan-now"><i></i><i></i><i></i><i></i><div class="line"></div></div>
     ${statusBar(true)}
@@ -344,7 +356,7 @@ function rCustomer() {
   const o = byId("4821");
   const steps = ["Ordered", "Picked up", "In the hall", "At your seat"];
   return `<div class="screen cust">
-    ${statusBar(true)}
+    ${statusBar(THEME !== "light")}
     <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">10:44</div></div>
     <div class="live">
       <div class="live-meta"><span class="live-brand">snacket</span><span>now</span></div>
