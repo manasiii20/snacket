@@ -84,7 +84,7 @@ I.map = P('<rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 9h16M8
 I.chev = P('<path d="M6 9l6 6 6-6"/>');
 
 // ───────────────────────── Components ─────────────────────────
-const statusBar = (light) => `<div class="statusbar ${light ? "light" : ""}"><span class="sb-time">10:44</span><span></span>${statusIcons}</div>`;
+const statusBar = (light) => `<div class="statusbar ${light ? "light" : ""}">${STATUS_BAR_SVG}</div>`;
 const toastHTML = (st) => (st.toast ? `<div class="toast"><b>${st.toast.title}</b><span>${st.toast.text}</span></div>` : "");
 const helpBtn = (cls = "") => `<button class="icon-btn ${cls}" aria-label="Help">${I.help}</button>`;
 
@@ -101,7 +101,7 @@ function grid2(st, cur, cls = "") {
 function rLock() {
   return `<div class="screen lock">
     ${statusBar()}
-    <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">10:44</div></div>
+    <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">10:41</div></div>
     <button class="notif" data-go="list">
       <div class="app-icon">${I.bag}</div>
       <div class="notif-body">
@@ -118,7 +118,7 @@ function orderRow(o, st, isNext) {
   const slot = st.scanned[o.id];
   const just = st.just === o.id ? "just" : "";
   if (slot) return `<div class="order done ${just}"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id} · in slot ${slot}</div></div><div class="badge slot">${slot}</div></div>`;
-  if (!isReady(o, st)) return `<div class="order arriving"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id} · coming from the outlet</div></div><div class="badge eta">${I.clock}${o.eta}</div></div>`;
+  if (!isReady(o, st)) return `<div class="order arriving"><div class="o-main"><div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id}</div></div><div class="badge eta">${I.clock}${o.eta}</div></div>`;
   return `<div class="order tappable ${isNext ? "next" : ""} ${just}" data-act="scan-this" data-id="${o.id}"><div class="o-main">${isNext ? `<div class="o-tag">Scan next</div>` : ""}<div class="o-name">${o.outlet}</div><div class="o-sub">#${o.id}</div></div><div class="badge scan-badge">${I.scan}</div></div>`;
 }
 
@@ -254,7 +254,7 @@ function seatMap(target, st) {
   g = `<path d="M345 342 L345 ${WALK} L${ax} ${WALK} L${ax} ${cy} L${ex} ${cy}" class="m-path"/>` + g;
   g += `<circle cx="${cx}" cy="${cy}" r="13" class="m-pulse"/><circle cx="${cx}" cy="${cy}" r="3.2" fill="#fff"/>`;
   return `<svg viewBox="0 0 ${W} 356" class="seatmap">
-    <path d="M40 26 Q180 4 320 26" class="m-screen"/><text x="180" y="44" class="m-lbl">SCREEN</text>${g}
+    <path d="M40 26 Q180 4 320 26" class="m-screen"/><text x="180" y="44" class="m-lbl">SCREEN ${target.seat.screen}</text>${g}
     <rect x="322" y="338" width="34" height="14" rx="7" fill="var(--text)"/><text x="339" y="348.5" class="m-entry">Entry</text>
   </svg>`;
 }
@@ -336,7 +336,7 @@ function rDeliver(st) {
     ${statusBar()}
     ${toastHTML(st)}
     <div class="top between">${toggle}${helpBtn()}</div>
-    <div class="dl ${st.view}">${body}</div>
+    <div class="dl ${st.view} ${st.stackOpen && st.view === "list" ? "open" : ""}">${body}</div>
     ${sheet}
   </div>`;
 }
@@ -363,8 +363,8 @@ function rCustomer() {
   const steps = ["Ordered", "Picked up", "In the hall", "At your seat"];
   return `<div class="screen cust">
     ${statusBar(THEME !== "light")}
-    <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">10:44</div></div>
-    <div class="live">
+    <div class="lock-head"><div class="lock-date">Friday, 28 November</div><div class="lock-time">10:41</div></div>
+    <div class="live-card">
       <div class="live-meta"><span class="live-brand">snacket</span><span>now</span></div>
       <div class="live-top">
         <div class="live-icon"><i></i><i></i>${I.buzz}</div>

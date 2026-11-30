@@ -565,7 +565,7 @@ svg { display: block; }
 .cust .lock-time { color: #eef2ff; }
 .cust .lock-foot .icon-btn { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
-.live { margin: auto 10px 0; padding: 20px 18px 18px; border-radius: 34px; color: #fff;
+.live-card { margin: auto 10px 0; padding: 20px 18px 18px; border-radius: 34px; color: #fff;
   background: rgba(22, 24, 34, 0.82); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 60px rgba(47, 102, 246, 0.25);
   animation: notif 0.7s 0.2s var(--ease) backwards; }
@@ -631,7 +631,7 @@ svg { display: block; }
 .device.light .cust .lock-date { color: rgba(21, 21, 21, 0.7); }
 .device.light .cust .lock-time { color: #1b2540; }
 .device.light .cust .lock-foot .icon-btn { background: rgba(255, 255, 255, 0.55); color: var(--text); }
-.device.light .live { color: var(--text); background: rgba(255, 255, 255, 0.82);
+.device.light .live-card { color: var(--text); background: rgba(255, 255, 255, 0.82);
   box-shadow: 0 16px 40px rgba(30, 40, 70, 0.14), 0 0 50px rgba(47, 102, 246, 0.16); }
 .device.light .live-meta { color: var(--text-2); }
 .device.light .live-brand { color: var(--text); }
@@ -685,3 +685,12 @@ svg { display: block; }
 .dl.list .stack .order.mini.none .o-name { color: var(--text-2); }
 .dl.list .stack .order.mini.none .badge { background: var(--chip); }
 .dl.list .stack .order.mini.none .badge svg { width: 18px; height: 18px; color: var(--text-2); }
+
+/* ───────────────────────── v1.5 ───────────────────────── */
+/* Status bar = the Figma "System Bar" artwork */
+.statusbar { display: block; height: 59px; padding: 0; color: var(--text); }
+.statusbar svg { display: block; width: 390px; height: 59px; }
+.statusbar.light { color: #fff; }
+.cam-top { top: 59px; }
+/* Expanded "Up next": the page scrolls, the blue card keeps its normal size */
+.dl.list.open .dcard { flex: none; height: var(--card-h, 463px); }

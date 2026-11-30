@@ -9,32 +9,27 @@
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Inter:wght@500;600&family=Cousine:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="prototype/styles.css" />
   <style>
-    /* Live showcase: one phone, no panels */
-    body.live { display: block; height: 100vh; overflow: hidden;
-      background: radial-gradient(70% 60% at 50% 40%, #f6f6f4 0%, #e4e4e1 100%); }
-    body.live .stage { width: 100vw; height: 100vh; }
+    /* Live showcase: plain white page, one phone, no panels, no shadows */
+    html, body.live { background: #fff; }
+    body.live { display: block; height: 100vh; overflow: hidden; }
+    body.live .stage { width: 100vw; height: 100vh; background: #fff; }
 
-    /* Realistic iPhone hardware: black bezel, titanium rim, side buttons */
+    /* iPhone: black bezel + thin graphite rim, flat (no drop shadow) */
     body.live .device {
-      border-radius: 62px;
-      box-shadow:
-        0 0 0 12px #0c0c0d,
-        0 0 0 14px #3d3d42,
-        0 0 0 15px #1b1b1d,
-        0 60px 120px -30px rgba(0, 0, 0, 0.45),
-        0 20px 40px -20px rgba(0, 0, 0, 0.3);
+      border-radius: 60px;
+      box-shadow: 0 0 0 11px #0b0b0c, 0 0 0 13px #3a3a3f;
     }
-    body.live .viewport { border-radius: 52px; clip-path: inset(0 round 52px); }
-    body.live .hw { position: absolute; width: 5px; border-radius: 2px;
-      background: linear-gradient(90deg, #2a2a2e, #4a4a50 50%, #2a2a2e); }
-    body.live .hw-action { left: -20px; top: 150px; height: 34px; }
-    body.live .hw-vol1 { left: -20px; top: 214px; height: 62px; }
-    body.live .hw-vol2 { left: -20px; top: 292px; height: 62px; }
-    body.live .hw-power { right: -20px; top: 236px; height: 96px; }
+    body.live .viewport { border-radius: 50px; clip-path: inset(0 round 50px); }
+    body.live .hw { position: absolute; width: 4px; border-radius: 2px; background: #3a3a3f; }
+    body.live .hw-action { left: -17px; top: 150px; height: 32px; }
+    body.live .hw-vol1 { left: -17px; top: 210px; height: 60px; }
+    body.live .hw-vol2 { left: -17px; top: 284px; height: 60px; }
+    body.live .hw-power { right: -17px; top: 230px; height: 94px; }
   </style>
 </head>
 <body class="live">
   <main class="stage" id="stage"></main>
+  <script src="prototype/statusbar.js"></script>
   <script src="prototype/app.js"></script>
 </body>
 </html>
