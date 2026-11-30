@@ -649,3 +649,14 @@ svg { display: block; }
 .vf .line { left: 18px; right: 18px; top: 18px; }
 @keyframes sweep { to { top: 148px; } }
 .vf { top: 400px; }
+
+/* ───────────────────────── v1.2 · Bigger centred scan rectangle, no dark overlay ───────────────────────── */
+/* Screen centre = 422px → 240×280 rectangle from 282px to 562px. Receipt moves so its QR sits inside. */
+.vf { top: 282px; width: 240px; height: 280px; border-radius: 30px; box-shadow: none; }
+.vf i { width: 44px; height: 44px; }
+.vf i:nth-child(1) { border-top-left-radius: 30px; } .vf i:nth-child(2) { border-top-right-radius: 30px; }
+.vf i:nth-child(3) { border-bottom-left-radius: 30px; } .vf i:nth-child(4) { border-bottom-right-radius: 30px; }
+.vf .line { left: 22px; right: 22px; top: 22px; }
+@keyframes sweep { to { top: 256px; } }
+.cam-bag { top: 70px; }
+.receipt { top: 100px; }
