@@ -7,29 +7,33 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Inter:wght@500;600&family=Cousine:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="prototype/styles.css?v=1796107229" />
+  <link rel="stylesheet" href="prototype/styles.css?v=1796107419" />
   <style>
-    /* Live showcase: plain white page, one phone, no panels, no shadows */
+    /* Live showcase: plain white page, one iPhone 16 Pro (titanium), no shadows */
     html, body.live { background: #fff; }
     body.live { display: block; height: 100vh; overflow: hidden; }
     body.live .stage { width: 100vw; height: 100vh; background: #fff; }
 
-    /* iPhone: black bezel + thin graphite rim, flat (no drop shadow) */
-    body.live .device {
-      border-radius: 60px;
-      box-shadow: 0 0 0 11px #0b0b0c, 0 0 0 13px #3a3a3f;
-    }
+    /* Screen 50px radius → 10px black bezel → 5px titanium band */
+    body.live .device { border-radius: 50px; background: #000;
+      box-shadow: 0 0 0 10px #050505, 0 0 0 10.6px #3a3a3d; }
     body.live .viewport { border-radius: 50px; clip-path: inset(0 round 50px); }
-    body.live .hw { position: absolute; width: 4px; border-radius: 2px; background: #3a3a3f; }
-    body.live .hw-action { left: -17px; top: 150px; height: 32px; }
-    body.live .hw-vol1 { left: -17px; top: 210px; height: 60px; }
-    body.live .hw-vol2 { left: -17px; top: 284px; height: 60px; }
-    body.live .hw-power { right: -17px; top: 230px; height: 94px; }
+    body.live .hw-ring { position: absolute; inset: -15.5px; border-radius: 65.5px; z-index: -1;
+      background: linear-gradient(135deg, #f1f1f3 0%, #c2c2c7 18%, #e9e9ec 38%, #a9a9af 58%, #dadade 78%, #b4b4b9 100%);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18), inset 0 0 0 2px rgba(255, 255, 255, 0.55); }
+    /* Side buttons, flush with the titanium band */
+    body.live .hw { position: absolute; width: 4px; background: linear-gradient(90deg, #a3a3a9, #e4e4e7 55%, #b8b8bd); }
+    body.live .hw-action, body.live .hw-vol1, body.live .hw-vol2 { left: -19px; border-radius: 3px 0 0 3px; }
+    body.live .hw-power { right: -19px; border-radius: 0 3px 3px 0; }
+    body.live .hw-action { top: 128px; height: 34px; }
+    body.live .hw-vol1 { top: 190px; height: 62px; }
+    body.live .hw-vol2 { top: 266px; height: 62px; }
+    body.live .hw-power { top: 216px; height: 98px; }
   </style>
 </head>
 <body class="live">
   <main class="stage" id="stage"></main>
-  <script src="prototype/statusbar.js?v=1796107229"></script>
-  <script src="prototype/app.js?v=1796107229"></script>
+  <script src="prototype/statusbar.js?v=1796107419"></script>
+  <script src="prototype/app.js?v=1796107419"></script>
 </body>
 </html>

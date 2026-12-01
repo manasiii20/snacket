@@ -425,7 +425,7 @@ function helpDialog(st) {
 
 const SCREENS = { lock: rLock, list: rList, scanner: rScanner, deliver: rDeliver, complete: rComplete, customer: rCustomer };
 const LIVE = document.body.classList.contains("live");
-const HW = `<i class="hw hw-action"></i><i class="hw hw-vol1"></i><i class="hw hw-vol2"></i><i class="hw hw-power"></i>`;
+const HW = `<i class="hw-ring"></i><i class="hw hw-action"></i><i class="hw hw-vol1"></i><i class="hw hw-vol2"></i><i class="hw hw-power"></i>`;
 const device = (st) => `<div class="device ${THEME}">${LIVE ? HW : ""}<div class="viewport">${SCREENS[st.screen](st)}${st.help ? helpDialog(st) : ""}</div><div class="island"></div><div class="home-ind"></div></div>`;
 
 // ───────────────────────── Render ─────────────────────────
