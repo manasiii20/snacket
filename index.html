@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Inter:wght@500;600&family=Cousine:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="prototype/styles.css?v=1796107419" />
+  <link rel="stylesheet" href="prototype/styles.css?v=1796107625" />
   <style>
     /* Live showcase: plain white page, one iPhone 16 Pro (titanium), no shadows */
     html, body.live { background: #fff; }
@@ -29,11 +29,78 @@
     body.live .hw-vol1 { top: 190px; height: 62px; }
     body.live .hw-vol2 { top: 266px; height: 62px; }
     body.live .hw-power { top: 216px; height: 98px; }
+
+    /* Collapsible left panel, floating over the page; the phone stays centred in the viewport */
+    body.live .side { position: fixed; left: 20px; top: 20px; bottom: 20px; width: 260px; z-index: 100; overflow-y: auto;
+      background: #fff; border: 1px solid #ececea; border-radius: 22px; padding: 22px 20px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s; }
+    body.live.side-collapsed .side { transform: translateX(calc(-100% - 30px)); opacity: 0; pointer-events: none; }
+    .side-head { display: flex; justify-content: space-between; align-items: flex-start; }
+    .side-head .brand { margin-bottom: 0; }
+    .side-toggle { width: 34px; height: 34px; border-radius: 50%; background: #f4f4f2; display: grid; place-items: center; color: #151515; flex: none; }
+    .side-toggle svg { width: 18px; height: 18px; }
+    body.live .side .panel-label { margin-top: 22px; }
+    .side-open { position: fixed; left: 20px; top: 20px; z-index: 99; height: 42px; padding: 0 16px 0 12px; border-radius: 21px;
+      background: #fff; border: 1px solid #ececea; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: #151515;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+    .side-open svg { width: 18px; height: 18px; }
+    body.live.side-collapsed .side-open { opacity: 1; pointer-events: auto; }
+    @media (max-width: 900px) { body.live .side { display: block; } }
   </style>
 </head>
 <body class="live">
+  <aside class="panel side" id="side">
+    <div class="side-head">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          <div class="brand-name">Snacket Ops</div>
+          <div class="brand-sub">Staff app · Prototype</div>
+        </div>
+      </div>
+      <button class="side-toggle" id="sideClose" aria-label="Collapse panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+    </div>
+
+    <div class="panel-label">Theme</div>
+    <div class="seg">
+      <button data-theme="light">Light</button>
+      <button data-theme="dark">Dark</button>
+    </div>
+
+    <div class="panel-label">Jump to screen</div>
+    <nav class="jump" id="jump"></nav>
+
+    <div class="panel-label">Scan flow (A/B test)</div>
+    <div class="seg">
+      <button data-variant="A">A · Next in scanner</button>
+      <button data-variant="B">B · Back to list</button>
+    </div>
+
+    <div class="panel-label">Demo controls</div>
+    <div class="demo">
+      <button data-act="restart">↺ Restart flow</button>
+      <button data-act="wrong">Simulate wrong bag scan</button>
+      <button data-act="arrive">Mark late order arrived</button>
+    </div>
+  </aside>
+  <button class="side-open" id="sideOpen" aria-label="Open panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    Flows
+  </button>
   <main class="stage" id="stage"></main>
-  <script src="prototype/statusbar.js?v=1796107419"></script>
-  <script src="prototype/app.js?v=1796107419"></script>
+  <script src="prototype/statusbar.js?v=1796107625"></script>
+  <script src="prototype/app.js?v=1796107625"></script>
+  <script>
+    (function () {
+      var body = document.body;
+      function set(c) { body.classList.toggle("side-collapsed", c); try { localStorage.setItem("snacketSide", c ? "0" : "1"); } catch (e) {} }
+      var saved = null; try { saved = localStorage.getItem("snacketSide"); } catch (e) {}
+      set(saved === "0" || window.innerWidth < 900);
+      document.getElementById("sideClose").addEventListener("click", function () { set(true); });
+      document.getElementById("sideOpen").addEventListener("click", function () { set(false); });
+    })();
+  </script>
 </body>
 </html>
