@@ -694,3 +694,33 @@ svg { display: block; }
 .cam-top { top: 59px; }
 /* Expanded "Up next": the page scrolls, the blue card keeps its normal size */
 .dl.list.open .dcard { flex: none; height: var(--card-h, 463px); }
+
+/* ───────────────────────── v1.6 · Help dialog ───────────────────────── */
+.help-scrim { position: absolute; inset: 0; z-index: 80; background: rgba(10, 12, 18, 0.42); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fade 0.25s; }
+.help { position: absolute; left: 16px; right: 16px; top: 50%; transform: translateY(-50%); z-index: 81; max-height: calc(100% - 120px); overflow-y: auto; scrollbar-width: none;
+  background: var(--surface); color: var(--text); border-radius: 34px; padding: 18px 22px 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+  animation: helpIn 0.4s var(--ease); }
+.help::-webkit-scrollbar { display: none; }
+@keyframes helpIn { from { opacity: 0; transform: translateY(-46%) scale(0.95); } }
+.help-top { display: flex; justify-content: space-between; align-items: center; }
+.help-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--blue-50); color: var(--blue-600); display: grid; place-items: center; }
+.help-ic svg { width: 22px; height: 22px; }
+.help-x { width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: grid; place-items: center; color: var(--text); }
+.help-x svg { width: 18px; height: 18px; }
+.help-eyebrow { font-size: 13px; color: var(--text-2); margin-top: 16px; }
+.help-title { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; margin-top: 2px; }
+.help-intro { font-size: 15px; line-height: 1.45; color: var(--text-2); margin-top: 6px; }
+.help-steps { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.help-step { display: flex; gap: 12px; align-items: flex-start; }
+.help-step span { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-600); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.help-step p { font-size: 15px; line-height: 1.42; padding-top: 2px; }
+.help-step b, .help-tip b { font-weight: 600; }
+.help-tip { display: flex; gap: 10px; margin-top: 18px; padding: 12px 14px; border-radius: 18px; background: var(--card); }
+.help-tip svg { flex: none; width: 18px; height: 18px; color: var(--blue-600); margin-top: 1px; }
+.help-tip p { font-size: 13.5px; line-height: 1.42; color: var(--text-2); }
+.help-more { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.help-more b { font-size: 16px; font-weight: 500; }
+.help-more span { font-size: 13.5px; color: var(--text-2); }
+.help .help-cta { margin-top: 12px; height: 54px; }
+.help-scrim { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 12, 18, 0.45); }
+.scanner .toast { z-index: 70; }

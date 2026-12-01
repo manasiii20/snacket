@@ -191,6 +191,15 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 - **B1 · Moviegoer buzz notification:** a Live Activity-style card at the bottom of the customer's lock screen. The phone icon vibrates, and the card says *"Your order is here · Look up, staff is at Row E"*, shows the badges Screen · Seat · Order, and has a progress track *Ordered → Picked up → In the hall → At your seat*. Light and dark versions.
 - **Scanner shows the real printed receipt** (based on the outlet receipt reference): outlet name and order number at the top, items, total, "Thank you! Visit again.", then the QR and "Scan for delivery". The **viewfinder frames only the QR**, and the rest of the receipt stays visible around it as context that this is the order receipt. The status chip ("Looking for QR…" / "Matched") moved to the top bar.
 
+### Help on every screen
+- Tapping **?** on any screen opens a centred help card. It follows the same visual language: white or dark surface, 34px radius, blue numbered steps, Google Sans Flex.
+  - **What's happening** on this screen, in one line
+  - **3 numbered steps** telling the staff member exactly what to do (key words in bold match the button labels)
+  - **One tip** for the most common problem on that screen (late order, wrong bag, customer not found…)
+  - **Need more help?** "Your supervisor will call you right away", then the **Contact supervisor** button, which confirms with a "Supervisor notified" toast
+- Content is written per screen and state: Your orders · All bags in · Scanning · Bag matched · Not your order · Delivering (list/map) · Run complete.
+- Auto-scan pauses while help is open on the scanner, so nothing changes behind the dialog.
+
 ---
 
 ## 6. Current screen list (v0.9)

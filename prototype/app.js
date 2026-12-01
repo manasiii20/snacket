@@ -31,6 +31,8 @@ const I = {
   keyboard: P('<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>'),
   alert: P('<path d="M12 8v5M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>', 2.2),
   bag: P('<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>', 2.2),
+  phone: P('<path d="M5 4h3.2l1.6 4-2 1.3a10.5 10.5 0 004.9 4.9l1.3-2 4 1.6V17a2 2 0 01-2 2A15 15 0 013 6a2 2 0 012-2z"/>'),
+  bulb: P('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0012 3z"/>'),
 };
 const statusIcons = `<span class="sb-icons">
   <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -55,7 +57,7 @@ I.user = P('<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s
 // ───────────────────────── State ─────────────────────────
 const fresh = () => ({
   screen: "lock", scanned: {}, arrived: false, sheet: null, current: null, found: false, forceError: false, toast: null, just: null,
-  queue: null, buzzes: 0, buzzing: false, done: [], returned: [], retry: {}, view: "list", phase: null, stackOpen: false, enter: false,
+  queue: null, buzzes: 0, buzzing: false, done: [], returned: [], retry: {}, view: "list", phase: null, stackOpen: false, enter: false, help: false,
 });
 let S = fresh();
 let MODE = "proto";
@@ -86,7 +88,7 @@ I.chev = P('<path d="M6 9l6 6 6-6"/>');
 // ───────────────────────── Components ─────────────────────────
 const statusBar = (light) => `<div class="statusbar ${light ? "light" : ""}">${STATUS_BAR_SVG}</div>`;
 const toastHTML = (st) => (st.toast ? `<div class="toast"><b>${st.toast.title}</b><span>${st.toast.text}</span></div>` : "");
-const helpBtn = (cls = "") => `<button class="icon-btn ${cls}" aria-label="Help">${I.help}</button>`;
+const helpBtn = (cls = "") => `<button class="icon-btn ${cls}" data-act="help" aria-label="Help">${I.help}</button>`;
 
 // 2×2 bag, compartments labelled 1–4 (labels printed inside the bag)
 function grid2(st, cur, cls = "") {
@@ -217,6 +219,7 @@ function rScanner(st) {
   // Camera scene drawn twice: soft (blurred, faded) everywhere, sharp inside the scan frame — like Google Pay / Lens.
   const scene = target ? `<div class="scene"><div class="cam-bag"></div>${receipt(target)}</div>` : "";
   return `<div class="screen scanner">
+    ${toastHTML(st)}
     <div class="cam cam-soft">${scene}</div>
     <div class="cam-veil"></div>
     <div class="vf-win"><div class="cam cam-copy">${scene}</div></div>
@@ -346,6 +349,7 @@ function rComplete(st) {
   const d = st.done.length, r = st.returned.length;
   return `<div class="screen complete">
     ${statusBar()}
+    ${toastHTML(st)}
     <div class="top">${helpBtn()}</div>
     <div class="ph">
       <div class="done-icon">${I.check}</div>
@@ -387,10 +391,109 @@ function rCustomer() {
   </div>`;
 }
 
+// ───────────────────────── Help (? on every screen) ─────────────────────────
+// One centred card per screen: what's happening, 3 steps, one tip, then escalate to a supervisor.
+const HELP = {
+  list: {
+    title: "Picking up your orders",
+    intro: "These bags are assigned to you. Collect all of them from the counter before you start delivering.",
+    steps: [
+      "Find a bag by the <b>outlet name</b> printed in bold on its receipt.",
+      "Tap <b>Start scanning</b>, or tap the order in the list, and scan the QR on the receipt.",
+      "Put the bag in the <b>slot number</b> the app shows you.",
+    ],
+    tip: "An order showing a time is still on its way. Scan the others, and the app tells you when it arrives.",
+  },
+  listDone: {
+    title: "All bags are in",
+    intro: "Every order for this run is scanned and in your bag. Seats are now unlocked.",
+    steps: [
+      "Check each bag is in the slot shown next to it.",
+      "Tap <b>Start Delivery</b>. Customers get an \u201con its way\u201d message.",
+      "Deliver slot 1 first, then 2, 3 and 4.",
+    ],
+    tip: "The slots are already in the best order. You don\u2019t need to plan the route.",
+  },
+  scanner: {
+    title: "Scanning a bag",
+    intro: "Point the camera at the receipt stapled to the bag. It scans on its own.",
+    steps: [
+      "Hold the phone over the <b>QR code</b> at the bottom of the receipt.",
+      "Keep the QR inside the frame until it says <b>Matched</b>.",
+      "Torn or wet receipt? Tap <b>Enter code instead</b> and type the order number.",
+    ],
+    tip: "If it says \u201cNot your order\u201d, leave that bag on the counter. It belongs to someone else.",
+  },
+  match: {
+    title: "Bag matched",
+    intro: "This bag is yours. The big number tells you where it goes in your bag.",
+    steps: [
+      "Look at the <b>slot number</b>.",
+      "Put the bag in that compartment. Your bag has labels 1 to 4 inside.",
+      "Tap <b>Done</b> and scan the next bag.",
+    ],
+    tip: "The scan order doesn\u2019t matter. Slot 1 is always delivered first.",
+  },
+  error: {
+    title: "Not your order",
+    intro: "This bag is assigned to another staff member\u2019s run.",
+    steps: [
+      "Put this bag back on the counter.",
+      "Tap <b>Scan again</b>.",
+      "Find your bag by the <b>outlet name</b> on the receipt.",
+    ],
+    tip: "Most bags look the same. The bold outlet name on the receipt is the quickest way to spot yours.",
+  },
+  deliver: {
+    title: "Delivering an order",
+    intro: "The blue card shows the order you\u2019re delivering now. Follow it one step at a time.",
+    steps: [
+      "Take the bag from the <b>slot</b> shown on the card.",
+      "Walk to the <b>Screen, Row and Seat</b>. Tap <b>Map</b> to see the seat layout.",
+      "At the row, tap <b>Buzz customer</b>. Their phone lights up. Hand over the bag and tap <b>Delivered</b>.",
+    ],
+    tip: "No reply after 2 buzzes? Tap <b>Can\u2019t find them</b>. You\u2019ll try again at the end of the run.",
+  },
+  complete: {
+    title: "Run complete",
+    intro: "Every order in this run has been delivered or handed back.",
+    steps: [
+      "Make sure your bag is empty.",
+      "Return any bag marked <b>Returned</b> to the counter.",
+      "Tap <b>Next orders</b> when you\u2019re ready for your next run.",
+    ],
+    tip: "New orders arrive as a notification, so you can wait at the counter.",
+  },
+};
+
+function helpKey(st) {
+  if (st.screen === "scanner") return st.sheet === "match" ? "match" : st.sheet === "error" ? "error" : "scanner";
+  if (st.screen === "list") return allIn(st) ? "listDone" : "list";
+  return HELP[st.screen] ? st.screen : "list";
+}
+
+function helpDialog(st) {
+  const h = HELP[helpKey(st)];
+  return `<div class="help-scrim" data-act="help-close"></div>
+  <div class="help" role="dialog" aria-label="Help">
+    <div class="help-top">
+      <div class="help-ic">${I.help}</div>
+      <button class="help-x" data-act="help-close" aria-label="Close">${I.close}</button>
+    </div>
+    <div class="help-eyebrow">How this screen works</div>
+    <div class="help-title">${h.title}</div>
+    <div class="help-intro">${h.intro}</div>
+    <div class="help-steps">${h.steps.map((s, i) => `<div class="help-step"><span>${i + 1}</span><p>${s}</p></div>`).join("")}</div>
+    <div class="help-tip">${I.bulb}<p>${h.tip}</p></div>
+    <div class="help-more"><b>Need more help?</b><span>Your supervisor will call you right away.</span></div>
+    <button class="btn primary help-cta" data-act="help-supervisor">${I.phone}Contact supervisor</button>
+  </div>`;
+}
+
 const SCREENS = { lock: rLock, list: rList, scanner: rScanner, deliver: rDeliver, complete: rComplete, customer: rCustomer };
 const LIVE = document.body.classList.contains("live");
 const HW = `<i class="hw hw-action"></i><i class="hw hw-vol1"></i><i class="hw hw-vol2"></i><i class="hw hw-power"></i>`;
-const device = (st) => `<div class="device ${THEME}">${LIVE ? HW : ""}<div class="viewport">${SCREENS[st.screen](st)}</div><div class="island"></div><div class="home-ind"></div></div>`;
+const device = (st) => `<div class="device ${THEME}">${LIVE ? HW : ""}<div class="viewport">${SCREENS[st.screen](st)}${st.help ? helpDialog(st) : ""}</div><div class="island"></div><div class="home-ind"></div></div>`;
 
 // ───────────────────────── Render ─────────────────────────
 const stage = document.getElementById("stage");
@@ -488,7 +591,7 @@ function reset(patch) {
 
 function go(screen) {
   clearTimers();
-  S.screen = screen; S.sheet = null; S.found = false;
+  S.screen = screen; S.sheet = null; S.found = false; S.help = false;
   if (screen !== "list") S.just = null;
   if (screen === "list") S.pick = null;
   render();
@@ -497,7 +600,7 @@ function go(screen) {
 }
 
 function detect() {
-  if (S.screen !== "scanner" || S.sheet) return;
+  if (S.screen !== "scanner" || S.sheet || S.help) return;
   clearTimers();
   if (S.forceError) {
     S.found = true; render(); vibrate([70, 50, 70]);
@@ -567,6 +670,16 @@ function act(name, el) {
     case "notfound": S.sheet = "notfound"; return render();
     case "skip": { const id = S.queue.shift(); S.retry[id] = true; S.queue.push(id); S.sheet = null; return nextDelivery(); }
     case "return": S.sheet = null; S.returned.push(S.queue.shift()); return nextDelivery();
+    case "help":
+      clearTimers(); S.help = true; return render();
+    case "help-close":
+      S.help = false; render();
+      if (S.screen === "scanner" && !S.sheet && !S.found) later(detect, 1800);
+      return;
+    case "help-supervisor":
+      S.help = false;
+      if (S.screen === "scanner" && !S.sheet && !S.found) later(detect, 1800);
+      return toast("Supervisor notified", "They'll call you in a moment.");
     case "supervisor": { const o = byId(S.queue[0]); S.sheet = null; return toast("Supervisor notified", `They'll call you about ${seatCode(o)}.`); }
   }
 }
