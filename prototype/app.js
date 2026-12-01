@@ -418,7 +418,6 @@ function helpDialog(st) {
       <button class="help-x" data-act="help-close" aria-label="Close">${I.close}</button>
     </div>
     <div class="help-steps">${h.steps.map((s, i) => `<div class="help-step"><span>${i + 1}</span><p>${s}</p></div>`).join("")}</div>
-    <div class="help-tip">${I.bulb}<p>${h.tip}</p></div>
     <div class="help-more">Need more help?</div>
     <button class="btn primary help-cta" data-act="help-supervisor">${I.phone}Contact supervisor</button>
   </div>`;

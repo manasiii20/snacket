@@ -740,3 +740,14 @@ svg { display: block; }
 .help-tip p { font-size: 14px; line-height: 1.38; color: var(--text); }
 .help-tip svg { margin-top: 0; }
 .help-more { margin-top: 18px; padding-top: 16px; }
+
+/* Help v4: no tip; more air between the steps and "Need more help?" */
+.help { padding: 24px 22px 22px 24px; }
+.help-steps { gap: 18px; margin-top: 26px; }
+.help-step span { width: 28px; height: 28px; font-size: 14px; }
+.help-step { gap: 14px; }
+.help-more { margin-top: 32px; padding-top: 22px; }
+.help .help-cta { margin-top: 12px; }
+/* Help v5: more air inside the 1-2-3 list and below it (no box) */
+.help-steps { margin-top: 28px; gap: 24px; }
+.help-more { margin-top: 36px; padding-top: 24px; }
