@@ -292,7 +292,7 @@ function cardActions(o, st) {
   if (!st.buzzes) return `<button class="cbtn" data-act="buzz">${I.buzz}Buzz customer</button>`;
   const second = st.buzzes === 1
     ? `<button class="cbtn ghost" data-act="buzz">Buzz again · 1 left</button>`
-    : `<button class="cbtn ghost" data-act="notfound">Can’t find them</button>`;
+    : `<button class="cbtn report" data-act="notfound">${I.alert}Report</button>`;
   return `<div class="row2">${second}<button class="cbtn" data-act="delivered">${I.check}Delivered</button></div>`;
 }
 
