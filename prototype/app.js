@@ -613,7 +613,16 @@ function act(name, el) {
       S.help = false;
       if (S.screen === "scanner" && !S.sheet && !S.found) later(detect, 1800);
       return toast("Supervisor notified", "They'll call you in a moment.");
-    case "supervisor": { const o = byId(S.queue[0]); S.sheet = null; return toast("Supervisor notified", `They'll call you about ${seatCode(o)}.`); }
+    case "supervisor": {
+      // Same as the sheet's main action (skip → retry at the end, or return on a second try) + supervisor alerted.
+      const o = byId(S.queue[0]);
+      const retry = S.retry[o.id];
+      S.sheet = null;
+      if (retry) S.returned.push(S.queue.shift());
+      else { const id = S.queue.shift(); S.retry[id] = true; S.queue.push(id); }
+      nextDelivery();
+      return toast("Supervisor notified", `About ${seatCode(o)}, Screen ${o.seat.screen}. Moving to your next order.`);
+    }
   }
 }
 
