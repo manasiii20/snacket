@@ -394,13 +394,13 @@ function rCustomer() {
 // ───────────────────────── Help (? on every screen) ─────────────────────────
 // One centred card per screen: what's happening, 3 steps, one tip, then escalate to a supervisor.
 const HELP = {
-  list:     { title: "Pick up your bags",  steps: ["Find the bag by <b>outlet name</b>", "Scan the QR on its receipt", "Put it in the <b>slot</b> shown"] },
-  listDone: { title: "All bags are in",    steps: ["Check each bag is in its slot", "Tap <b>Start Delivery</b>", "Deliver <b>slot 1</b> first"] },
-  scanner:  { title: "Scan the receipt",   steps: ["Point at the QR on the receipt", "Hold still until it says <b>Matched</b>", "QR damaged? Tap <b>Enter code</b>"] },
-  match:    { title: "Bag matched",        steps: ["See the big <b>slot number</b>", "Put the bag in that slot", "Tap <b>Done</b>"] },
-  error:    { title: "Not your bag",       steps: ["Put it back on the counter", "Tap <b>Scan again</b>", "Look for your outlet name"] },
-  deliver:  { title: "Deliver this order", steps: ["Take the bag from the <b>slot</b> shown", "Go to the <b>Screen, Row, Seat</b>", "<b>Buzz</b>, hand it over, tap <b>Delivered</b>"] },
-  complete: { title: "Run complete",       steps: ["Check your bag is empty", "Return any leftover bags", "Tap <b>Next orders</b>"] },
+  list:     { title: "Pick up your bags",  steps: ["Find the bag by <b>outlet name</b>", "Scan the QR on its receipt", "Put it in the <b>slot</b> shown"], tip: "No QR, or it won\u2019t scan? In the scanner, tap <b>Enter code</b> and type the order number." },
+  listDone: { title: "All bags are in",    steps: ["Check each bag is in its slot", "Tap <b>Start Delivery</b>", "Deliver <b>slot 1</b> first"], tip: "<b>Start Delivery</b> not working? Check your signal, then tap it again." },
+  scanner:  { title: "Scan the receipt",   steps: ["Point at the QR on the receipt", "Hold still until it says <b>Matched</b>", "QR damaged? Tap <b>Enter code</b>"], tip: "Camera not focusing? Tap <b>Enter code instead</b> and type the order number." },
+  match:    { title: "Bag matched",        steps: ["See the big <b>slot number</b>", "Put the bag in that slot", "Tap <b>Done</b>"], tip: "Slot already full? Don\u2019t swap bags. Contact your supervisor." },
+  error:    { title: "Not your bag",       steps: ["Put it back on the counter", "Tap <b>Scan again</b>", "Look for your outlet name"], tip: "Sure it\u2019s yours? Check the order number on the receipt, then contact your supervisor." },
+  deliver:  { title: "Deliver this order", steps: ["Take the bag from the <b>slot</b> shown", "Go to the <b>Screen, Row, Seat</b>", "<b>Buzz</b>, hand it over, tap <b>Delivered</b>"], tip: "Seat empty or someone else there? Don\u2019t hand it over. Tap <b>Can\u2019t find them</b>." },
+  complete: { title: "Run complete",       steps: ["Check your bag is empty", "Return any leftover bags", "Tap <b>Next orders</b>"], tip: "Still have a bag? Take it back to the counter." },
 };
 
 function helpKey(st) {
@@ -418,6 +418,7 @@ function helpDialog(st) {
       <button class="help-x" data-act="help-close" aria-label="Close">${I.close}</button>
     </div>
     <div class="help-steps">${h.steps.map((s, i) => `<div class="help-step"><span>${i + 1}</span><p>${s}</p></div>`).join("")}</div>
+    <div class="help-tip">${I.bulb}<p>${h.tip}</p></div>
     <div class="help-more">Need more help?</div>
     <button class="btn primary help-cta" data-act="help-supervisor">${I.phone}Contact supervisor</button>
   </div>`;

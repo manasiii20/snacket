@@ -192,7 +192,7 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 - **Scanner shows the real printed receipt** (based on the outlet receipt reference): outlet name and order number at the top, items, total, "Thank you! Visit again.", then the QR and "Scan for delivery". The **viewfinder frames only the QR**, and the rest of the receipt stays visible around it as context that this is the order receipt. The status chip ("Looking for QR…" / "Matched") moved to the top bar.
 
 ### Help on every screen
-> **Revised after review:** the first version was too text-heavy for someone who is rushed and already confused. Each card is now **a short title + 3 one-line steps + "Need more help?" + Contact supervisor**. The intro, tip box and "How this screen works" label are gone. (Original notes below.)
+> **Revised after review:** the first version was too text-heavy for someone who is rushed and already confused. Each card is now **a short title + 3 one-line steps + "Need more help?" + Contact supervisor**. The intro and "How this screen works" label are gone. **The tip came back with a new job:** it says what to do *if this screen or the system breaks* (e.g. "No QR, or it won't scan? In the scanner, tap Enter code and type the order number"). (Original notes below.)
 
 - Tapping **?** on any screen opens a centred help card. It follows the same visual language: white or dark surface, 34px radius, blue numbered steps, Google Sans Flex.
   - **What's happening** on this screen, in one line
