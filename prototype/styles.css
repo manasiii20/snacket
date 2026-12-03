@@ -962,3 +962,24 @@ svg { display: block; }
 .dash-frame .d-s-top .d-chip { height: 20px; padding: 0 7px; font-size: 11px; }
 .dash-frame .d-s-top b { flex: none; overflow: visible; }
 .dash-frame .d-s-top .d-chip { padding: 0 6px; font-size: 10.5px; }
+
+/* ───────────────────────── Dashboard v3: staff | attention on one row, screens full width, calmer ───────────────────────── */
+.dash-frame .d-grid.d-grid2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+.dash-frame .d-grid2 .d-screens { grid-column: 1 / -1; }
+.dash-frame .d-grid2 .d-staff, .dash-frame .d-grid2 .d-alerts { flex: none; }
+.dash-frame .d-sub { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.dash-frame .d-head { margin-bottom: 20px; }
+.dash-frame .d-head h1 { font-size: 32px; }
+.dash-frame .d-k-note.good { color: var(--text-2); }
+.dash-frame .d-k-note.good svg { color: var(--blue-600); }
+.dash-frame .d-alist { gap: 10px; }
+.dash-frame .d-alert { align-items: flex-start; padding: 14px; }
+.dash-frame .d-a-body p { margin-top: 2px; }
+.dash-frame .d-a-acts { margin-top: 10px; }
+.dash-frame .d-person.free { box-shadow: inset 0 0 0 1.5px var(--blue-100); }
+.dash-frame .d-person.free .s-solid { background: var(--blue-50); color: var(--blue-700); }
+.dash-frame .d-person .d-btn { background: var(--blue-50); color: var(--blue-700); box-shadow: none; }
+.dash-frame .d-stiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.dash-frame .d-screen { padding: 16px 18px; justify-content: space-between; }
+.dash-frame .d-s-num { margin-top: 14px; }
+.dash-frame .d-grid2 .d-staff .d-people { flex: 1; grid-auto-rows: 1fr; }
