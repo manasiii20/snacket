@@ -992,3 +992,4 @@ svg { display: block; }
 .dash-frame .d-person.free { box-shadow: inset 0 0 0 1.5px var(--blue-500); }
 .dash-frame .d-person.free .s-solid { background: var(--blue-600); color: #fff; }
 .dash-frame .d-person .d-btn.primary { background: var(--blue-600); color: #fff; }
+.dash-note { position: absolute; left: 0; right: 0; top: 100%; margin-top: 12px; text-align: center; font-size: 13px; font-style: italic; color: #9a9a95; }

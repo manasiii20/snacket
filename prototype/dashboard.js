@@ -129,7 +129,7 @@ function renderDash() {
       </section>
     </div>
     <div class="d-toast" id="dToast"></div>
-  </div></div></div></div>`;
+  </div></div><div class="dash-note">Under progress · just an exploration</div></div></div>`;
 }
 
 // Dashboard actions: confirm with a small toast (prototype)
