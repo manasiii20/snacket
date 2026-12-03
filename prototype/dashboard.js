@@ -61,7 +61,7 @@ const chip = (k) => `<span class="d-chip ${STATUS[k][1]}">${STATUS[k][0]}</span>
 function staffCard(s) {
   const dots = s.run ? `<div class="d-run">${s.run.map((d) => `<i class="${d ? "on" : ""}"></i>`).join("")}<span>${s.run.filter(Boolean).length} of ${s.run.length} ${s.status === "pickup" ? "scanned" : "delivered"}</span></div>` : "";
   const foot = s.status === "free"
-    ? `<button class="d-btn" data-dash="assign" data-name="${s.name}">Assign next run</button>`
+    ? `<button class="d-btn primary" data-dash="assign" data-name="${s.name}">Assign next run</button>`
     : `<div class="d-eta ${s.soon ? "soon" : ""} ${s.warn ? "warn" : ""}">${s.soon ? DI.check : DI.clock}${s.eta}</div>`;
   return `<div class="d-person ${s.status}">
     <div class="d-p-top">
@@ -93,6 +93,7 @@ function renderDash() {
       <div>
         <h1>Snacket Ops</h1>
       </div>
+      <div class="d-sub d-sub-r"><span class="d-pulse"></span>Live · Evening shift · 10:41</div>
     </header>
 
     <section class="d-kpis">${d.kpis.map((k) => `
