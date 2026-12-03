@@ -90,7 +90,7 @@ function screenTile(s) {
 function renderDash() {
   const d = DASH;
   const busy = d.staff.filter((s) => s.status === "delivering" || s.status === "pickup").length;
-  return `<div class="dash ${THEME}">
+  return `<div class="dash-area"><div class="dash-fit"><div class="dash-frame ${THEME}"><div class="dash ${THEME}">
     <header class="d-head">
       <div>
         <div class="d-eyebrow"><span class="d-pulse"></span>Live · updated just now</div>
@@ -111,12 +111,21 @@ function renderDash() {
     </section>
 
     <div class="d-grid">
+      <div class="d-col">
       <section class="d-card d-staff">
         <div class="d-c-head"><h2>Staff on floor</h2>
           <div class="d-legend"><span><i class="s-blue"></i>${busy} busy</span><span><i class="s-solid"></i>1 free</span><span><i class="s-grey"></i>1 on break</span></div></div>
         <div class="d-people">${d.staff.map(staffCard).join("")}</div>
       </section>
 
+      <section class="d-card d-screens">
+        <div class="d-c-head"><h2>Orders by screen</h2>
+          <div class="d-legend"><span><i class="b-outlet"></i>At outlet</span><span><i class="b-counter"></i>At counter</span><span><i class="b-hall"></i>In the hall</span></div></div>
+        <div class="d-stiles">${d.screens.map(screenTile).join("")}</div>
+      </section>
+
+      </div>
+      <div class="d-col">
       <section class="d-card d-alerts">
         <div class="d-c-head"><h2>Needs attention</h2><span class="d-count">${d.alerts.length}</span></div>
         <div class="d-alist">${d.alerts.map((a) => `
@@ -131,12 +140,6 @@ function renderDash() {
         </div>
       </section>
 
-      <section class="d-card d-screens">
-        <div class="d-c-head"><h2>Orders by screen</h2>
-          <div class="d-legend"><span><i class="b-outlet"></i>At outlet</span><span><i class="b-counter"></i>At counter</span><span><i class="b-hall"></i>In the hall</span></div></div>
-        <div class="d-stiles">${d.screens.map(screenTile).join("")}</div>
-      </section>
-
       <section class="d-card d-feed">
         <div class="d-c-head"><h2>Incoming orders</h2><span class="d-muted">Last 10 min</span></div>
         <div class="d-rows">${d.feed.map((r) => `
@@ -148,9 +151,10 @@ function renderDash() {
           </div>`).join("")}
         </div>
       </section>
+      </div>
     </div>
     <div class="d-toast" id="dToast"></div>
-  </div>`;
+  </div></div></div></div>`;
 }
 
 // Dashboard actions: confirm with a small toast (prototype)
@@ -163,3 +167,23 @@ document.addEventListener("click", (e) => {
   t.textContent = kind === "assign" ? `Next run sent to ${b.dataset.name}` : kind === "soon" ? "Today's summary · coming soon" : `${b.dataset.label} · done`;
   t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
 });
+
+// Fit the fixed 1520×940 dashboard screen into the free area (right of the panel when it's open).
+const DASH_W = 1520, DASH_H = 940;
+function dashFit() {
+  const area = document.querySelector(".dash-area");
+  if (!area) return;
+  const live = document.body.classList.contains("live");
+  const panelOpen = live && !document.body.classList.contains("side-collapsed");
+  const left = live ? (panelOpen ? 300 : 0) : 0;
+  area.style.left = left + "px";
+  const r = area.getBoundingClientRect();
+  const padX = 48, padY = live ? 76 : 40;
+  const sc = Math.min((r.width - padX * 2) / DASH_W, (r.height - padY * 2) / DASH_H, 1.15);
+  const fit = area.querySelector(".dash-fit");
+  fit.style.width = DASH_W * sc + "px";
+  fit.style.height = DASH_H * sc + "px";
+  fit.firstElementChild.style.transform = `scale(${sc})`;
+}
+window.addEventListener("resize", dashFit);
+new MutationObserver(() => requestAnimationFrame(dashFit)).observe(document.body, { attributes: true, attributeFilter: ["class"] });

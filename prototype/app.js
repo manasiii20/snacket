@@ -434,8 +434,7 @@ const stage = document.getElementById("stage");
 
 function render() {
   document.body.classList.toggle("ops-system", OPS === "system");
-  document.body.classList.toggle("ops-dark", OPS === "system" && THEME === "dark");
-  if (OPS === "system" && typeof renderDash === "function") { stage.className = "stage dashview"; stage.innerHTML = renderDash(); renderJump(); return; }
+  if (OPS === "system" && typeof renderDash === "function") { stage.className = "stage dashview"; stage.innerHTML = renderDash(); renderJump(); dashFit(); return; }
   if (MODE === "all") return renderAll();
   const changed = last.screen !== S.screen;
   S._anim = last.sheet !== S.sheet;

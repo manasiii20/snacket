@@ -898,7 +898,6 @@ svg { display: block; }
 @media (max-width: 1180px) { .d-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-grid { grid-template-columns: minmax(0, 1fr); } .d-people, .d-stiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Panel prototype page (prototype/index.html): dashboard in the centre column */
-.stage.dashview { display: block; overflow-y: auto; padding: 32px; }
 
 /* dashboard polish */
 .d-grid { align-items: start; }
@@ -910,3 +909,48 @@ svg { display: block; }
 .d-mini.empty { background: transparent; }
 .d-grid { align-items: stretch; }
 .dash.dark { border-radius: 0; padding: 8px 4px 40px; }
+
+/* ───────────────────────── System Ops · dashboard shown as a fixed screen, centred and scaled to fit ───────────────────────── */
+.stage.dashview { display: block; position: relative; overflow: hidden; background: #fff; }
+.dash-area { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: grid; place-items: center; transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.dash-fit { position: relative; }
+.dash-frame { position: absolute; left: 0; top: 0; width: 1520px; height: 940px; transform-origin: 0 0; overflow: hidden;
+  border-radius: 20px; box-shadow: 0 0 0 1px #e4e4e1; background: var(--bg); }
+.dash-frame.dark { box-shadow: 0 0 0 1px #2e2e32; }
+.dash-frame .dash { max-width: none; height: 100%; margin: 0; padding: 26px 30px 28px; display: flex; flex-direction: column; border-radius: 0; }
+.dash-frame .d-head { margin-bottom: 18px; }
+.dash-frame .d-head h1 { font-size: 30px; margin-top: 4px; }
+.dash-frame .d-sub { font-size: 14px; }
+.dash-frame .d-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+.dash-frame .d-kpi { padding: 16px 20px; border-radius: 22px; }
+.dash-frame .d-k-value { font-size: 34px; margin-top: 6px; }
+.dash-frame .d-k-note { margin-top: 6px; }
+.dash-frame .d-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; }
+.d-col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.dash-frame .d-card { border-radius: 24px; padding: 16px 18px; display: flex; flex-direction: column; min-height: 0; }
+.dash-frame .d-c-head { margin: 0 2px 12px; }
+.dash-frame .d-c-head h2 { font-size: 17px; }
+.dash-frame .d-staff, .dash-frame .d-alerts { flex: none; }
+.dash-frame .d-screens, .dash-frame .d-feed { flex: 1; }
+.dash-frame .d-people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dash-frame .d-person { padding: 13px 14px; gap: 9px; border-radius: 20px; }
+.dash-frame .d-avatar { width: 34px; height: 34px; font-size: 12px; }
+.dash-frame .d-where { margin-top: -2px; }
+.dash-frame .d-person .d-btn { height: 34px; }
+.dash-frame .d-alist { gap: 8px; }
+.dash-frame .d-alert { padding: 12px; border-radius: 18px; gap: 10px; }
+.dash-frame .d-a-ic { width: 32px; height: 32px; }
+.dash-frame .d-a-body p { font-size: 13px; line-height: 1.36; }
+.dash-frame .d-a-acts { margin-top: 8px; }
+.dash-frame .d-btn { height: 32px; font-size: 13px; padding: 0 12px; }
+.dash-frame .d-stiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; flex: 1; min-height: 0; }
+.dash-frame .d-screen { padding: 14px; border-radius: 18px; display: flex; flex-direction: column; }
+.dash-frame .d-s-top .d-chip { height: 22px; padding: 0 8px; font-size: 11.5px; }
+.dash-frame .d-s-num { margin-top: auto; font-size: 32px; }
+.dash-frame .d-s-show { font-size: 12px; }
+.dash-frame .d-s-foot { font-size: 12px; }
+.dash-frame .d-feed .d-rows { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.dash-frame .d-feed .d-rows::-webkit-scrollbar { display: none; }
+.dash-frame .d-row { padding: 8px 10px; border-radius: 14px; }
+.dash-frame .d-toast { position: absolute; right: 24px; bottom: 24px; }
+.dash-frame .d-feed .d-rows { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); padding-bottom: 20px; }
