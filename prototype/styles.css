@@ -955,49 +955,10 @@ svg { display: block; }
 .dash-frame .d-toast { position: absolute; right: 24px; bottom: 24px; }
 .dash-frame .d-feed .d-rows { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); padding-bottom: 20px; }
 
-/* ───────────────────────── Dashboard v2: calmer, fewer elements ───────────────────────── */
-.dash-frame .dash { padding: 30px 32px; }
-.dash-frame .d-head { align-items: center; margin-bottom: 20px; }
-.dash-frame .d-head h1 { margin-top: 0; font-size: 30px; }
-.d-live { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); }
-.dash-frame .d-kpi { padding: 18px 22px; }
-.dash-frame .d-k-value { font-size: 36px; margin-top: 6px; display: flex; align-items: baseline; gap: 8px; }
-.dash-frame .d-k-value span { font-size: 15px; font-weight: 400; color: var(--text-2); letter-spacing: 0; }
-.dash-frame .d-kpi.alert .d-k-value span { color: var(--danger); }
-
-.dash-frame .d-c-head { margin: 2px 4px 14px; }
-.dash-frame .d-people { gap: 10px; }
-.dash-frame .d-person { padding: 16px; gap: 10px; }
-.d-person .d-p-top { justify-content: space-between; }
-.d-person .d-p-top b { font-size: 15px; font-weight: 500; }
-.dash-frame .d-where { margin-top: 0; font-size: 13px; color: var(--text-2); }
-.dash-frame .d-run i { width: 100%; height: 6px; }
-.dash-frame .d-run { gap: 4px; }
-.dash-frame .d-eta { font-size: 13px; margin-top: 2px; }
-.dash-frame .d-eta.soon { color: var(--blue-700); }
-.dash-frame .d-person.free { box-shadow: none; }
-.dash-frame .d-person .d-btn { height: 34px; margin-top: 2px; }
-
-.dash-frame .d-alist { gap: 8px; }
-.dash-frame .d-alert { align-items: center; padding: 14px; gap: 12px; }
-.d-a-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; align-self: flex-start; margin-top: 6px; }
-.d-alert.danger .d-a-dot { background: var(--danger); }
-.d-alert.warn .d-a-dot { background: var(--warn); }
-.dash-frame .d-a-body b { font-size: 14.5px; font-weight: 500; display: block; }
-.dash-frame .d-a-body p { font-size: 13px; margin-top: 2px; }
-.dash-frame .d-alert .d-btn { flex: none; }
-
-.dash-frame .d-screen { padding: 16px; }
-.dash-frame .d-s-top { font-size: 14px; font-weight: 500; height: auto; }
-.dash-frame .d-s-num { font-size: 34px; margin-top: auto; }
-.dash-frame .d-s-show { margin-top: 10px; font-size: 12px; color: var(--warn); }
-.dash-frame .d-screen.quiet .d-s-top { color: var(--text-2); }
-
-.dash-frame .d-row { padding: 10px 12px; }
-.dash-frame .d-r-t { width: 42px; }
-.dash-frame .d-r-main { display: flex; align-items: baseline; gap: 8px; }
-.dash-frame .d-r-main b { font-size: 14px; }
-.dash-frame .d-r-main span { font-size: 13px; }
-.dash-frame .d-screen { justify-content: space-between; }
-.dash-frame .d-s-num { margin-top: 0; font-size: 52px; line-height: 1; }
-.dash-frame .d-person.free .s-solid { background: var(--blue-50); color: var(--blue-700); }
+/* No feed: Needs attention fills the right column */
+.dash-frame .d-alerts { flex: 1; }
+.dash-frame .d-s-top b, .dash-frame .d-s-show { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-frame .d-s-top { gap: 6px; }
+.dash-frame .d-s-top .d-chip { height: 20px; padding: 0 7px; font-size: 11px; }
+.dash-frame .d-s-top b { flex: none; overflow: visible; }
+.dash-frame .d-s-top .d-chip { padding: 0 6px; font-size: 10.5px; }
