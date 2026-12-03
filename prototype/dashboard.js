@@ -91,8 +91,7 @@ function renderDash() {
   return `<div class="dash-area"><div class="dash-fit"><div class="dash-frame ${THEME}"><div class="dash ${THEME}">
     <header class="d-head">
       <div>
-        <h1>Floor overview</h1>
-        <div class="d-sub"><span class="d-pulse"></span>Live · Evening shift · 10:41</div>
+        <h1>Snacket Ops</h1>
       </div>
     </header>
 

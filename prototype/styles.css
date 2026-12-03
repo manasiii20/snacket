@@ -983,3 +983,4 @@ svg { display: block; }
 .dash-frame .d-screen { padding: 16px 18px; justify-content: space-between; }
 .dash-frame .d-s-num { margin-top: 14px; }
 .dash-frame .d-grid2 .d-staff .d-people { flex: 1; grid-auto-rows: 1fr; }
+.dash-frame .d-head { margin-bottom: 18px; }
