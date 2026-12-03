@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..800&family=Inter:wght@500;600&family=Cousine:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="prototype/styles.css?v=1796107777" />
+  <link rel="stylesheet" href="prototype/styles.css?v=1796281684" />
   <style>
     /* Live showcase: plain white page, one iPhone 16 Pro (titanium), no shadows */
     html, body.live { background: #fff; }
@@ -46,6 +46,17 @@
     .side-open svg { width: 18px; height: 18px; }
     body.live.side-collapsed .side-open { opacity: 1; pointer-events: auto; }
     @media (max-width: 900px) { body.live .side { display: block; } }
+
+    /* System Ops: dashboard fills the page, leaving room for the panel when it's open */
+    body.live .stage.dashview { display: block; overflow-y: auto; padding: 28px 36px 40px 316px; transition: padding 0.35s; }
+    body.live.side-collapsed .stage.dashview { padding-left: 36px; padding-top: 76px; }
+    /* System Ops in dark: the whole page goes dark (panel included) */
+    html:has(body.ops-dark), body.live.ops-dark, body.live.ops-dark .stage { background: #1b1b1d; }
+    body.live.ops-dark .side, body.live.ops-dark .side-open { background: #222225; border-color: #2e2e32; color: #f0efeb; }
+    body.live.ops-dark .side .brand-name { color: #f0efeb; }
+    body.live.ops-dark .side .seg { background: #2e2e32; }
+    body.live.ops-dark .side .seg button.on { background: #3a3a3f; color: #f0efeb; }
+    body.live.ops-dark .side .jump button:hover, body.live.ops-dark .side .jump button.on, body.live.ops-dark .side .demo button, body.live.ops-dark .side-toggle { background: #2e2e32; color: #f0efeb; }
   </style>
 </head>
 <body class="live">
@@ -84,14 +95,21 @@
       <button data-act="wrong">Simulate wrong bag scan</button>
       <button data-act="arrive">Mark late order arrived</button>
     </div>
+
+    <div class="panel-label">View</div>
+    <div class="seg ops-seg">
+      <button data-ops="staff" class="on">Staff Ops</button>
+      <button data-ops="system">System Ops</button>
+    </div>
   </aside>
   <button class="side-open" id="sideOpen" aria-label="Open panel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
     Flows
   </button>
   <main class="stage" id="stage"></main>
-  <script src="prototype/statusbar.js?v=1796107777"></script>
-  <script src="prototype/app.js?v=1796107777"></script>
+  <script src="prototype/statusbar.js?v=1796281684"></script>
+  <script src="prototype/app.js?v=1796281684"></script>
+  <script src="prototype/dashboard.js?v=1796281684"></script>
   <script>
     (function () {
       var body = document.body;

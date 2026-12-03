@@ -62,7 +62,8 @@ const fresh = () => ({
 let S = fresh();
 let MODE = "proto";
 let VARIANT = "B";
-let THEME = "light"; // A: next bag suggested inside the scanner · B: back to the list after every scan
+let THEME = "light";
+let OPS = "staff"; // "staff" = phone prototype · "system" = supervisor dashboard // A: next bag suggested inside the scanner · B: back to the list after every scan
 let timers = [];
 let arrivalTimer = null;
 let toastTimer = null;
@@ -432,6 +433,9 @@ const device = (st) => `<div class="device ${THEME}">${LIVE ? HW : ""}<div class
 const stage = document.getElementById("stage");
 
 function render() {
+  document.body.classList.toggle("ops-system", OPS === "system");
+  document.body.classList.toggle("ops-dark", OPS === "system" && THEME === "dark");
+  if (OPS === "system" && typeof renderDash === "function") { stage.className = "stage dashview"; stage.innerHTML = renderDash(); renderJump(); return; }
   if (MODE === "all") return renderAll();
   const changed = last.screen !== S.screen;
   S._anim = last.sheet !== S.sheet;
@@ -628,9 +632,11 @@ function act(name, el) {
 
 document.addEventListener("click", (e) => {
   const j = e.target.closest("[data-jump]");
-  if (j) return JUMPS[+j.dataset.jump][2]();
+  if (j) { if (OPS !== "staff") { OPS = "staff"; syncMode(); } return JUMPS[+j.dataset.jump][2](); }
   const m = e.target.closest("[data-mode]");
   if (m) { MODE = m.dataset.mode; syncMode(); last.screen = null; return render(); }
+  const o = e.target.closest("[data-ops]");
+  if (o) { OPS = o.dataset.ops; syncMode(); last.screen = null; return render(); }
   const t = e.target.closest("[data-theme]");
   if (t) { THEME = t.dataset.theme; syncMode(); return render(); }
   const v = e.target.closest("[data-variant]");
@@ -644,6 +650,7 @@ document.addEventListener("click", (e) => {
 
 function syncMode() {
   document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === MODE));
+  document.querySelectorAll("[data-ops]").forEach((b) => b.classList.toggle("on", b.dataset.ops === OPS));
   document.querySelectorAll("[data-theme]").forEach((b) => b.classList.toggle("on", b.dataset.theme === THEME));
   document.querySelectorAll("[data-variant]").forEach((b) => b.classList.toggle("on", b.dataset.variant === VARIANT));
 }

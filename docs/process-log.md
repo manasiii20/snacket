@@ -202,6 +202,15 @@ Not recommended: customer name or phone (the buzz replaces them), item lists or 
 - Content is written per screen and state: Your orders · All bags in · Scanning · Bag matched · Not your order · Delivering (list/map) · Run complete.
 - Auto-scan pauses while help is open on the scanner, so nothing changes behind the dialog.
 
+### System Ops: supervisor dashboard (web)
+The staff app is frozen. A **Staff Ops / System Ops** toggle in the prototype panel switches to the supervisor's web dashboard. It uses the same visual language (Google Sans Flex, soft grey cards, blue = action, amber = waiting, red = problems only) and has light and dark versions.
+
+It answers four questions in a few seconds:
+1. **How is the floor doing?** Headline numbers: active orders (by stage), average time to seat, staff on floor, and how many things need attention.
+2. **Who is doing what?** Staff cards: status (delivering / picking up / free / on break), current location, run progress as dots, and when they'll be free. People about to finish are highlighted, and a free person gets an **Assign next run** button.
+3. **What needs me now?** "Needs attention" shows only problems, each with a one-tap action: customer not found (*Call customer / Message staff*), outlet running late (*Ping outlet / Split run*), bags waiting with no one assigned (*Assign*).
+4. **Where is the load?** Orders by screen: active count, a stage bar (at outlet → at counter → in the hall), the show timing (e.g. interval in 4 min, when demand spikes) and deliveries done today. Plus a live **Incoming orders** feed with seat, assigned staff and status.
+
 ---
 
 ## 6. Current screen list (v0.9)
